@@ -1,3 +1,4 @@
+import { styleText } from 'node:util';
 import { cursor } from 'sisteransi';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { default as AutocompletePrompt } from '../../src/prompts/autocomplete.js';
@@ -327,5 +328,42 @@ describe('AutocompletePrompt', () => {
 		input.emit('keypress', '\t', { name: 'tab' });
 
 		expect(instance.userInput).to.equal('ban');
+	});
+
+	describe('userInputWithCursor', () => {
+		test('highlights the character at the text cursor', () => {
+			const instance = new AutocompletePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				options: testOptions,
+			});
+
+			instance.prompt();
+			input.emit('keypress', 'a', { name: 'a' });
+			input.emit('keypress', 'p', { name: 'p' });
+			input.emit('keypress', undefined, { name: 'left' });
+
+			expect(instance.userInputWithCursor).to.equal(`a${styleText('inverse', 'p')}`);
+		});
+
+		test('keeps the text cursor in place when navigating options', () => {
+			const instance = new AutocompletePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				options: testOptions,
+			});
+
+			instance.prompt();
+			input.emit('keypress', 'a', { name: 'a' });
+			input.emit('keypress', 'n', { name: 'n' });
+			input.emit('keypress', undefined, { name: 'left' });
+			input.emit('keypress', undefined, { name: 'left' });
+			input.emit('keypress', undefined, { name: 'down' });
+
+			expect(instance.cursor).to.equal(1);
+			expect(instance.userInputWithCursor).to.equal(`${styleText('inverse', 'a')}n`);
+		});
 	});
 });

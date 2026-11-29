@@ -71,6 +71,22 @@ describe('autocomplete', () => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('highlights the character at the text cursor', async () => {
+		const result = autocomplete({
+			message: 'Select a fruit',
+			options: testOptions,
+			input,
+			output,
+		});
+
+		input.emit('keypress', 'a', { name: 'a' });
+		input.emit('keypress', 'p', { name: 'p' });
+		input.emit('keypress', undefined, { name: 'left' });
+		input.emit('keypress', '', { name: 'return' });
+		await result;
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('shows hint when option has hint and is focused', async () => {
 		const result = autocomplete({
 			message: 'Select a fruit',
