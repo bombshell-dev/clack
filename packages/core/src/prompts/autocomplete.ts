@@ -92,9 +92,9 @@ export default class AutocompletePrompt<T extends OptionLike> extends Prompt<
 		if (this._cursor >= this.userInput.length) {
 			return `${this.userInput}█`;
 		}
-		const preCursor = this.userInput.slice(0, this.cursor);
-		const cursorChar = this.userInput.slice(this.cursor, this.cursor + 1);
-		const rest = this.userInput.slice(this.cursor + 1);
+		const preCursor = this.userInput.slice(0, this._cursor);
+		const cursorChar = this.userInput.slice(this._cursor, this._cursor + 1);
+		const rest = this.userInput.slice(this._cursor + 1);
 		return `${preCursor}${styleText('inverse', cursorChar)}${rest}`;
 	}
 
