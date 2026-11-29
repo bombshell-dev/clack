@@ -71,7 +71,7 @@ describe('autocomplete', () => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
-	test('renders the cursor at the text position, not the focused option index', async () => {
+	test('highlights the character at the text cursor', async () => {
 		const result = autocomplete({
 			message: 'Select a fruit',
 			options: testOptions,
