@@ -536,6 +536,32 @@ exports[`multiselect (isCI = false) > renders multiple selected options 1`] = `
 ]
 `;
 
+exports[`multiselect (isCI = false) > renders selected disabled options as selected 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  foo
+[36m│[39m  [90m◼[39m [9m[90mopt0[39m[29m
+[36m│[39m  [36m◻[39m opt1
+[36m│[39m  [2m↑/↓[22m to navigate • [2mSpace:[22m select • [2mEnter:[22m confirm
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=6>",
+  "<cursor.down count=3>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  [32m◼[39m opt1",
+  "<cursor.down count=3>",
+  "<cursor.backward count=999><cursor.up count=6>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+[90m│[39m  [2mopt0[22m[2m, [22m[2mopt1[22m",
+  "
+",
+  "<cursor.show>",
+]
+`;
+
 exports[`multiselect (isCI = false) > renders validation errors 1`] = `
 [
   "<cursor.hide>",
@@ -1486,6 +1512,32 @@ exports[`multiselect (isCI = true) > renders multiple selected options 1`] = `
 [36m└[39m
 ",
   "<cursor.backward count=999><cursor.up count=7>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+[90m│[39m  [2mopt0[22m[2m, [22m[2mopt1[22m",
+  "
+",
+  "<cursor.show>",
+]
+`;
+
+exports[`multiselect (isCI = true) > renders selected disabled options as selected 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  foo
+[36m│[39m  [90m◼[39m [9m[90mopt0[39m[29m
+[36m│[39m  [36m◻[39m opt1
+[36m│[39m  [2m↑/↓[22m to navigate • [2mSpace:[22m select • [2mEnter:[22m confirm
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=6>",
+  "<cursor.down count=3>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  [32m◼[39m opt1",
+  "<cursor.down count=3>",
+  "<cursor.backward count=999><cursor.up count=6>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[32m◇[39m  foo
