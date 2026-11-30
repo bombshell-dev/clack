@@ -308,6 +308,55 @@ describe('DatePrompt', () => {
 		expect(instance.inlineError).to.equal('');
 	});
 
+	test('typing a 3 in the day waits for a second digit so days 30 and 31 can be entered', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'YMD',
+		});
+		instance.prompt();
+		for (const c of '2024123') {
+			input.emit('keypress', c, { name: undefined, sequence: c });
+		}
+		expect(instance.userInput).to.equal('2024/12/03');
+		expect(instance.segmentCursor.segmentIndex).to.equal(2);
+		input.emit('keypress', '1', { name: undefined, sequence: '1' });
+		expect(instance.userInput).to.equal('2024/12/31');
+		expect(instance.value?.toISOString().slice(0, 10)).to.equal('2024-12-31');
+	});
+
+	test('a day of 30 or 31 typed first does not spill into the following segments', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'DMY',
+		});
+		instance.prompt();
+		for (const c of '31122024') {
+			input.emit('keypress', c, { name: undefined, sequence: c });
+		}
+		expect(instance.userInput).to.equal('31/12/2024');
+		expect(instance.value?.toISOString().slice(0, 10)).to.equal('2024-12-31');
+	});
+
+	test('rejects a day above 31 via pending tens digit', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'YMD',
+		});
+		instance.prompt();
+		input.emit('keypress', undefined, { name: 'right' });
+		input.emit('keypress', undefined, { name: 'right' });
+		input.emit('keypress', '3', { name: undefined, sequence: '3' });
+		input.emit('keypress', '2', { name: undefined, sequence: '2' });
+		expect(instance.inlineError).to.equal('There are only 31 days in any month');
+		expect(instance.segmentValues.day).to.equal('03');
+	});
+
 	describe('segmentValues and segmentCursor', () => {
 		test('segmentValues reflects current input', () => {
 			const instance = new DatePrompt({
