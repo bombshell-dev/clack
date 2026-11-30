@@ -109,26 +109,37 @@ export const group = async <T>(
 
 	try {
 		let index = 0;
+		// Indices of the steps that were actually displayed, in visit order. A
+		// conditional step opts out by returning `undefined` synchronously and is
+		// never shown, so it must not be a `back` target: going back jumps straight
+		// to the most recently displayed step, skipping over any that were omitted.
+		const history: number[] = [];
 		while (index < promptNames.length) {
-			// There is nowhere to go back to from the first step, so `back` is
-			// disabled there (Shift+Tab does nothing); enabled from the second on.
-			setBackEnabled(index > 0);
+			// There is nowhere to go back to until at least one step has been shown,
+			// so `back` is disabled then (Shift+Tab does nothing) and enabled after.
+			setBackEnabled(history.length > 0);
 
 			// Safe: the loop condition guarantees `index` is in range.
 			const name = promptNames[index] as string;
 			const prompt = prompts[name as keyof T];
 			// `previous` lets a revisited step restore what the user had entered.
-			const result = await prompt({ results, previous: results[name] })?.catch((e) => {
+			const step = prompt({ results, previous: results[name] });
+			// Only a real prompt returns a thenable; a skipped conditional step
+			// returns `undefined`. We record the ones shown so `back` can skip the
+			// rest, and so the alias state above reflects what the user can see.
+			const displayed = typeof (step as Promise<unknown> | undefined)?.then === 'function';
+			const result = await step?.catch((e) => {
 				throw e;
 			});
 
-			// `back`: return to the previous step. Answers are kept (not discarded),
-			// so each step can offer them back via `previous`. Guarded against the
-			// first step in case a caller forces `back` there programmatically.
+			// `back`: return to the most recently displayed step. Answers are kept
+			// (not discarded), so each step can offer them back via `previous`.
+			// Guarded against the case where nothing has been shown yet, in case a
+			// caller forces `back` there programmatically.
 			if (navigate && isBack(result)) {
-				if (index > 0) {
+				if (history.length > 0) {
 					const from = name as keyof T;
-					index--;
+					index = history.pop() as number;
 					const to = promptNames[index] as keyof T;
 					opts?.onBack?.({ from, to, results });
 				}
@@ -141,11 +152,13 @@ export const group = async <T>(
 			if (typeof opts?.onCancel === 'function' && isCancel(result)) {
 				results[name] = 'canceled';
 				opts.onCancel({ results });
+				if (displayed) history.push(index);
 				index++;
 				continue;
 			}
 
 			results[name] = result;
+			if (displayed) history.push(index);
 			index++;
 		}
 	} finally {

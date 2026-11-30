@@ -135,6 +135,57 @@ describe('group', () => {
 		expect(result).toEqual({ a: 'a-final' });
 	});
 
+	test('going back past a skipped conditional step reaches the step before it', async () => {
+		const visits: string[] = [];
+		let cBack = 0;
+		const result = await prompts.group({
+			a: () => {
+				visits.push('a');
+				return Promise.resolve('a1');
+			},
+			// Conditional step: opts out by returning `undefined`, so it is never
+			// shown and must not be a `back` target.
+			b: () => {
+				visits.push('b');
+				return undefined;
+			},
+			c: () => {
+				visits.push('c');
+				// Go back once (should land on `a`, not the skipped `b`), then answer.
+				if (cBack < 1) {
+					cBack++;
+					return Promise.resolve(BACK_SYMBOL);
+				}
+				return Promise.resolve('c1');
+			},
+		});
+		// a -> b(skipped) -> c -> back -> a -> b(skipped) -> c.
+		expect(visits).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
+		expect(result).toEqual({ a: 'a1', b: undefined, c: 'c1' });
+	});
+
+	test('onBack skips over a conditional step and reports the displayed step', async () => {
+		const onBack = vi.fn();
+		let cBack = 0;
+		await prompts.group(
+			{
+				a: () => Promise.resolve('a1'),
+				b: () => undefined,
+				c: () => {
+					if (cBack < 1) {
+						cBack++;
+						return Promise.resolve(BACK_SYMBOL);
+					}
+					return Promise.resolve('c1');
+				},
+			},
+			{ onBack }
+		);
+		expect(onBack).toHaveBeenCalledTimes(1);
+		// Returns to `a`, the previous *displayed* step, not the skipped `b`.
+		expect(onBack.mock.calls[0]?.[0]).toMatchObject({ from: 'c', to: 'a' });
+	});
+
 	test('navigate:false disables back and never binds Shift+Tab', async () => {
 		const result = await prompts.group(
 			{ a: () => Promise.resolve(BACK_SYMBOL) },
