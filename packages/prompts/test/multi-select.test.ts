@@ -348,6 +348,24 @@ describe.each(['true', 'false'])('multiselect (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('renders selected disabled options as selected', async () => {
+		const result = prompts.multiselect({
+			message: 'foo',
+			options: [{ value: 'opt0', disabled: true }, { value: 'opt1' }],
+			initialValues: ['opt0'],
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		const value = await result;
+
+		expect(value).toEqual(['opt0', 'opt1']);
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('wraps long messages', async () => {
 		output.columns = 40;
 

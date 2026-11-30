@@ -52,10 +52,12 @@ export const multiselect = <Value>(opts: MultiSelectOptions<Value>) => {
 			| 'submitted'
 			| 'cancelled'
 			| 'disabled'
+			| 'disabled-selected'
 	) => {
 		const label = option.label ?? String(option.value);
-		if (state === 'disabled') {
-			return `${styleText('gray', S_CHECKBOX_INACTIVE)} ${computeLabel(label, (str) => styleText(['strikethrough', 'gray'], str))}${
+		if (state === 'disabled' || state === 'disabled-selected') {
+			const checkbox = state === 'disabled' ? S_CHECKBOX_INACTIVE : S_CHECKBOX_SELECTED;
+			return `${styleText('gray', checkbox)} ${computeLabel(label, (str) => styleText(['strikethrough', 'gray'], str))}${
 				option.hint ? ` ${styleText('dim', `(${option.hint ?? 'disabled'})`)}` : ''
 			}`;
 		}
@@ -118,10 +120,10 @@ export const multiselect = <Value>(opts: MultiSelectOptions<Value>) => {
 			const value = this.value ?? [];
 
 			const styleOption = (option: Option<Value>, active: boolean) => {
-				if (option.disabled) {
-					return opt(option, 'disabled');
-				}
 				const selected = value.includes(option.value);
+				if (option.disabled) {
+					return opt(option, selected ? 'disabled-selected' : 'disabled');
+				}
 				if (active && selected) {
 					return opt(option, 'active-selected');
 				}
