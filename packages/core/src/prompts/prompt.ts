@@ -39,10 +39,27 @@ export interface PromptOptions<TValue, Self extends Prompt<TValue>> {
 	signal?: AbortSignal;
 }
 
+/**
+ * @internal Lets the `group` utility in `@clack/prompts` follow the prompts it
+ * runs so it can navigate back. Not part of the public API.
+ */
+export interface PromptNavigator {
+	/** Whether the active prompt may go back right now. */
+	canGoBack(): boolean;
+	/** The user went back from the active prompt, which is now closed and erased. */
+	back(): void;
+	/** A prompt was submitted or canceled, leaving `rows` lines on `output`. */
+	finalized(output: Writable, rows: number): void;
+}
+
 export default class Prompt<TValue> {
+	/** @internal See {@link PromptNavigator}. */
+	static navigator: PromptNavigator | undefined;
+
 	protected input: Readable;
 	protected output: Writable;
 	private _abortSignal?: AbortSignal;
+	private _closed = false;
 
 	private rl: ReadLine | undefined;
 	private opts: Omit<PromptOptions<TValue, Prompt<TValue>>, 'render' | 'input' | 'output'>;
@@ -158,6 +175,7 @@ export default class Prompt<TValue> {
 				this._abortSignal.addEventListener(
 					'abort',
 					() => {
+						if (this._closed) return;
 						this.state = 'cancel';
 						this.close();
 					},
@@ -249,6 +267,13 @@ export default class Prompt<TValue> {
 			return;
 		}
 
+		// Inside a `group` with back navigation, `back` leaves this prompt for the
+		// previous step. Prompts outside such a group ignore it.
+		if (Prompt.navigator?.canGoBack() && isActionKey([char, key?.name, key?.sequence], 'back')) {
+			this.goBack();
+			return;
+		}
+
 		if (this._track && key.name !== 'return') {
 			if (key.name && this._isActionKey(char, key)) {
 				this.rl?.write(null, { ctrl: true, name: 'h' });
@@ -315,18 +340,46 @@ export default class Prompt<TValue> {
 		this.input.removeListener('keypress', this.onKeypress);
 		this.input.removeListener('end', this.onInputEnd);
 		this.output.write('\n');
+		// The final frame plus the newline above stay on screen.
+		Prompt.navigator?.finalized(this.output, this.frameLines() + 1);
 		setRawMode(this.input, false);
 		this.rl?.close();
 		this.rl = undefined;
+		this._closed = true;
 		this.emit(`${this.state}`, this.value);
 		this.unsubscribe();
 	}
 
-	private restoreCursor() {
-		const lines =
+	/**
+	 * Leaves this prompt for the previous step of a `group`: erases its frame and
+	 * tears it down without resolving, since the group abandons this step.
+	 */
+	private goBack() {
+		this.restoreCursor();
+		this.output.write(erase.down());
+		this.output.write(cursor.show);
+		this.output.off('resize', this.render);
+		this.input.unpipe();
+		this.input.removeListener('keypress', this.onKeypress);
+		this.input.removeListener('end', this.onInputEnd);
+		setRawMode(this.input, false);
+		this.rl?.close();
+		this.rl = undefined;
+		this._closed = true;
+		this.unsubscribe();
+		Prompt.navigator?.back();
+	}
+
+	/** Line breaks in the last rendered frame, i.e. how far below its top the cursor is. */
+	private frameLines() {
+		return (
 			wrapAnsi(this._prevFrame, getColumns(this.output), { hard: true, trim: false }).split('\n')
-				.length - 1;
-		this.output.write(cursor.move(-999, lines * -1));
+				.length - 1
+		);
+	}
+
+	private restoreCursor() {
+		this.output.write(cursor.move(-999, this.frameLines() * -1));
 	}
 
 	private render() {
