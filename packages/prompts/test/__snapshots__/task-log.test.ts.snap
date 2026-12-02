@@ -1,5 +1,34 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`taskLog (isCI = false) > error > clears exact rendered line count and shows only latest spinner frame on error 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2m◒  Cloning repository from remote origin[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◐  Cloning repository from remote origin[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◓  Cloning repository from remote origin[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◑  Cloning repository from remote origin[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  clone failed!
+",
+  "[90m│[39m
+[90m│[39m  [2m◑  Cloning repository from remote origin[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = false) > error > clears output if showLog = false 1`] = `
 [
   "[90m│[39m
@@ -17,6 +46,26 @@ exports[`taskLog (isCI = false) > error > clears output if showLog = false 1`] =
   "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
   "[90m│[39m
 [31m■[39m  some error!
+",
+]
+`;
+
+exports[`taskLog (isCI = false) > error > clears wrapped spinner frame accurately when overwritten by shorter frame 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2m◒  Downloading a very long package name that wraps across lines[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  Downloaded![22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  verification failed!
 ",
 ]
 `;
@@ -596,6 +645,84 @@ exports[`taskLog (isCI = false) > group > showLog shows all groups in order 1`] 
 ]
 `;
 
+exports[`taskLog (isCI = false) > group > tracks raw chunks and carriage returns independently per group 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  Some log
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m  [2m◒  Group 0 loading[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m  [2m◒  Group 0 loading[22m
+",
+  "[90m│[39m  [1mGroup 1[22m
+",
+  "[90m│[39m  [2mGroup 1 header[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m  [2m◇  Group 0 ready[22m
+",
+  "[90m│[39m  [1mGroup 1[22m
+",
+  "[90m│[39m  [2mGroup 1 header[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m  [2m◇  Group 0 ready[22m
+",
+  "[90m│[39m  [1mGroup 1[22m
+",
+  "[90m│[39m  [2mGroup 1 header[22m
+[90m│[39m  [2m◒  Group 1 step[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m  [2m◇  Group 0 ready[22m
+",
+  "[90m│[39m  [1mGroup 1[22m
+",
+  "[90m│[39m  [2mGroup 1 header[22m
+[90m│[39m  [2m◒  Group 1 step still running[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m  [2m◇  Group 0 ready[22m
+",
+  "[90m│[39m  [1mGroup 1[22m
+",
+  "[90m│[39m  [2mGroup 1 header[22m
+[90m│[39m  [2m◇  Group 1 done[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  overall error
+",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m
+[90m│[39m  [2m◇  Group 0 ready[22m
+",
+  "[90m│[39m  [1mGroup 1[22m
+",
+  "[90m│[39m
+[90m│[39m  [2mGroup 1 header[22m
+[90m│[39m  [2m◇  Group 1 done[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = false) > message > can write line by line 1`] = `
 [
   "[90m│[39m
@@ -670,6 +797,60 @@ exports[`taskLog (isCI = false) > message > enforces limit if set 1`] = `
 ]
 `;
 
+exports[`taskLog (isCI = false) > message > non-raw messages collapse bare carriage returns and preserve CRLF lines 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2mline 0[22m
+[90m│[39m  [2m◇  Done[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  failed!
+",
+  "[90m│[39m
+[90m│[39m  [2mline 0[22m
+[90m│[39m  [2m◇  Done[22m
+",
+]
+`;
+
+exports[`taskLog (isCI = false) > message > preserves CRLF newlines including split chunks while collapsing bare carriage returns 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2mline 0[22m
+[90m│[39m  [2mframe 2[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mline 0[22m
+[90m│[39m  [2mframe 2[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mline 0[22m
+[90m│[39m  [2mframe 2[22m
+[90m│[39m  [2mframe C[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  failed!
+",
+  "[90m│[39m
+[90m│[39m  [2mline 0[22m
+[90m│[39m  [2mframe 2[22m
+[90m│[39m  [2mframe C[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = false) > message > prints empty lines 1`] = `
 [
   "[90m│[39m
@@ -708,6 +889,55 @@ exports[`taskLog (isCI = false) > message > raw = true appends message text unti
   "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
   "[90m│[39m  [2mline 0still line 0[22m
 [90m│[39m  [2mline 1[22m
+",
+]
+`;
+
+exports[`taskLog (isCI = false) > message > raw = true overwrites current line on leading carriage returns 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2m◒  Cloning repository[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◐  Cloning repository[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◓  Cloning repository[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  Repository cloned[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  Repository cloned[22m
+[90m│[39m  [2mInstalling dependencies...[22m
+",
+]
+`;
+
+exports[`taskLog (isCI = false) > message > raw = true overwrites current line on trailing carriage returns 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2mDownloading 10%[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mDownloading 50%[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mDownloading 100%[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mDownloading 100%[22m
+[90m│[39m  [2mExtracting archive[22m
 ",
 ]
 `;
@@ -930,6 +1160,48 @@ exports[`taskLog (isCI = false) > retainLog > error > retainLog = true outputs f
 ]
 `;
 
+exports[`taskLog (isCI = false) > retainLog > error > retainLog = true with limit does not accumulate overwritten spinner frames 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2mstep 1[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◒  step 2[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◐  step 2[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◇  step 2 done[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◒  step 3[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◇  step 3 done[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  woo!
+",
+  "[90m│[39m
+[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◇  step 3 done[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = false) > retainLog > success > outputs limited log with limit by default 1`] = `
 [
   "[90m│[39m
@@ -1107,6 +1379,48 @@ exports[`taskLog (isCI = false) > retainLog > success > retainLog = true outputs
 ]
 `;
 
+exports[`taskLog (isCI = false) > retainLog > success > retainLog = true with limit does not accumulate overwritten spinner frames 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2mstep 1[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◒  step 2[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◐  step 2[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◇  step 2 done[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◒  step 3[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◇  step 3 done[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[32m◆[39m  woo!
+",
+  "[90m│[39m
+[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◇  step 3 done[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = false) > success > clears output and renders message 1`] = `
 [
   "[90m│[39m
@@ -1124,6 +1438,32 @@ exports[`taskLog (isCI = false) > success > clears output and renders message 1`
   "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
   "[90m│[39m
 [32m◆[39m  success!
+",
+]
+`;
+
+exports[`taskLog (isCI = false) > success > renders only latest carriage return frame when showLog = true 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "[90m│[39m  [2m◒  Building bundle[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◐  Building bundle[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m  [2m◇  Bundle built[22m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[32m◆[39m  success!
+",
+  "[90m│[39m
+[90m│[39m  [2m◇  Bundle built[22m
 ",
 ]
 `;
@@ -1164,6 +1504,27 @@ exports[`taskLog (isCI = false) > writes message header 1`] = `
 ]
 `;
 
+exports[`taskLog (isCI = true) > error > clears exact rendered line count and shows only latest spinner frame on error 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  clone failed!
+",
+  "[90m│[39m
+[90m│[39m  [2m◑  Cloning repository from remote origin[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = true) > error > clears output if showLog = false 1`] = `
 [
   "[90m│[39m
@@ -1176,6 +1537,22 @@ exports[`taskLog (isCI = true) > error > clears output if showLog = false 1`] = 
   "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
   "[90m│[39m
 [31m■[39m  some error!
+",
+]
+`;
+
+exports[`taskLog (isCI = true) > error > clears wrapped spinner frame accurately when overwritten by shorter frame 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  verification failed!
 ",
 ]
 `;
@@ -1357,6 +1734,37 @@ exports[`taskLog (isCI = true) > group > showLog shows all groups in order 1`] =
 ]
 `;
 
+exports[`taskLog (isCI = true) > group > tracks raw chunks and carriage returns independently per group 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  Some log
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  overall error
+",
+  "[90m│[39m  [1mGroup 0[22m
+",
+  "[90m│[39m
+[90m│[39m  [2m◇  Group 0 ready[22m
+",
+  "[90m│[39m  [1mGroup 1[22m
+",
+  "[90m│[39m
+[90m│[39m  [2mGroup 1 header[22m
+[90m│[39m  [2m◇  Group 1 done[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = true) > message > can write line by line 1`] = `
 [
   "[90m│[39m
@@ -1406,6 +1814,47 @@ exports[`taskLog (isCI = true) > message > enforces limit if set 1`] = `
 ]
 `;
 
+exports[`taskLog (isCI = true) > message > non-raw messages collapse bare carriage returns and preserve CRLF lines 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  failed!
+",
+  "[90m│[39m
+[90m│[39m  [2mline 0[22m
+[90m│[39m  [2m◇  Done[22m
+",
+]
+`;
+
+exports[`taskLog (isCI = true) > message > preserves CRLF newlines including split chunks while collapsing bare carriage returns 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  failed!
+",
+  "[90m│[39m
+[90m│[39m  [2mline 0[22m
+[90m│[39m  [2mframe 2[22m
+[90m│[39m  [2mframe C[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = true) > message > prints empty lines 1`] = `
 [
   "[90m│[39m
@@ -1427,6 +1876,35 @@ exports[`taskLog (isCI = true) > message > raw = true appends message text until
 ",
   "[90m│[39m
 ",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+]
+`;
+
+exports[`taskLog (isCI = true) > message > raw = true overwrites current line on leading carriage returns 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+]
+`;
+
+exports[`taskLog (isCI = true) > message > raw = true overwrites current line on trailing carriage returns 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
   "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
   "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
 ]
@@ -1574,6 +2052,31 @@ exports[`taskLog (isCI = true) > retainLog > error > retainLog = true outputs fu
 ]
 `;
 
+exports[`taskLog (isCI = true) > retainLog > error > retainLog = true with limit does not accumulate overwritten spinner frames 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[31m■[39m  woo!
+",
+  "[90m│[39m
+[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◇  step 3 done[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = true) > retainLog > success > outputs limited log with limit by default 1`] = `
 [
   "[90m│[39m
@@ -1690,6 +2193,31 @@ exports[`taskLog (isCI = true) > retainLog > success > retainLog = true outputs 
 ]
 `;
 
+exports[`taskLog (isCI = true) > retainLog > success > retainLog = true with limit does not accumulate overwritten spinner frames 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[32m◆[39m  woo!
+",
+  "[90m│[39m
+[90m│[39m  [2mstep 1[22m
+[90m│[39m  [2m◇  step 2 done[22m
+[90m│[39m  [2m◇  step 3 done[22m
+",
+]
+`;
+
 exports[`taskLog (isCI = true) > success > clears output and renders message 1`] = `
 [
   "[90m│[39m
@@ -1702,6 +2230,26 @@ exports[`taskLog (isCI = true) > success > clears output and renders message 1`]
   "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
   "[90m│[39m
 [32m◆[39m  success!
+",
+]
+`;
+
+exports[`taskLog (isCI = true) > success > renders only latest carriage return frame when showLog = true 1`] = `
+[
+  "[90m│[39m
+",
+  "[32m◇[39m  foo
+",
+  "[90m│[39m
+",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "<erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.up count=1><erase.line><cursor.left count=1>",
+  "[90m│[39m
+[32m◆[39m  success!
+",
+  "[90m│[39m
+[90m│[39m  [2m◇  Bundle built[22m
 ",
 ]
 `;
