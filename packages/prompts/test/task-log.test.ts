@@ -146,6 +146,79 @@ describe.each(['true', 'false'])('taskLog (isCI = %s)', (isCI) => {
 
 			expect(output.buffer).toMatchSnapshot();
 		});
+
+		test('raw = true overwrites current line on leading carriage returns', () => {
+			const log = prompts.taskLog({
+				input,
+				output,
+				title: 'foo',
+			});
+
+			log.message('◒  Cloning repository', { raw: true });
+			log.message('\r◐  Cloning repository', { raw: true });
+			log.message('\r◓  Cloning repository', { raw: true });
+			log.message('\r◇  Repository cloned\n', { raw: true });
+			log.message('Installing dependencies...', { raw: true });
+
+			expect(output.buffer).toMatchSnapshot();
+		});
+
+		test('raw = true overwrites current line on trailing carriage returns', () => {
+			const log = prompts.taskLog({
+				input,
+				output,
+				title: 'foo',
+			});
+
+			log.message('Downloading 10%\r', { raw: true });
+			log.message('Downloading 50%\r', { raw: true });
+			log.message('Downloading 100%\r\n', { raw: true });
+			log.message('Extracting archive', { raw: true });
+
+			expect(output.buffer).toMatchSnapshot();
+		});
+
+		test('preserves CRLF newlines including split chunks while collapsing bare carriage returns', () => {
+			const log = prompts.taskLog({
+				input,
+				output,
+				title: 'foo',
+			});
+
+			log.message('line 0\r\nframe 1\rframe 2', { raw: true });
+			log.message('\r', { raw: true });
+			log.message('\nframe A\rframe B\rframe C', { raw: true });
+			log.error('failed!');
+
+			if (isCI === 'false') {
+				const finalLog = output.buffer.at(-1);
+				expect(finalLog).toContain('line 0');
+				expect(finalLog).toContain('frame 2');
+				expect(finalLog).toContain('frame C');
+				expect(finalLog).not.toContain('frame 1');
+				expect(finalLog).not.toContain('frame A');
+				expect(finalLog).not.toContain('frame B');
+			}
+			expect(output.buffer).toMatchSnapshot();
+		});
+
+		test('non-raw messages collapse bare carriage returns and preserve CRLF lines', () => {
+			const log = prompts.taskLog({
+				input,
+				output,
+				title: 'foo',
+			});
+
+			log.message('line 0\r\n◒  Working\r◐  Working\r◇  Done\r');
+			log.error('failed!');
+
+			const finalLog = output.buffer.at(-1);
+			expect(finalLog).toContain('line 0');
+			expect(finalLog).toContain('◇  Done');
+			expect(finalLog).not.toContain('◒  Working');
+			expect(finalLog).not.toContain('◐  Working');
+			expect(output.buffer).toMatchSnapshot();
+		});
 	});
 
 	describe('error', () => {
@@ -175,6 +248,45 @@ describe.each(['true', 'false'])('taskLog (isCI = %s)', (isCI) => {
 			log.message('line 1');
 
 			log.error('some error!', { showLog: false });
+
+			expect(output.buffer).toMatchSnapshot();
+		});
+
+		test('clears exact rendered line count and shows only latest spinner frame on error', () => {
+			const log = prompts.taskLog({
+				input,
+				output,
+				title: 'foo',
+			});
+
+			log.message('◒  Cloning repository from remote origin', { raw: true });
+			log.message('\r◐  Cloning repository from remote origin', { raw: true });
+			log.message('\r◓  Cloning repository from remote origin', { raw: true });
+			log.message('\r◑  Cloning repository from remote origin', { raw: true });
+
+			log.error('clone failed!');
+
+			const finalLog = output.buffer.at(-1);
+			expect(finalLog).toContain('◑  Cloning repository from remote origin');
+			expect(finalLog).not.toContain('◒  Cloning repository');
+			expect(finalLog).not.toContain('◐  Cloning repository');
+			expect(finalLog).not.toContain('◓  Cloning repository');
+			expect(output.buffer).toMatchSnapshot();
+		});
+
+		test('clears wrapped spinner frame accurately when overwritten by shorter frame', () => {
+			output.columns = 30;
+			const log = prompts.taskLog({
+				input,
+				output,
+				title: 'foo',
+			});
+
+			log.message('◒  Downloading a very long package name that wraps across lines', {
+				raw: true,
+			});
+			log.message('\r◇  Downloaded!', { raw: true });
+			log.error('verification failed!', { showLog: false });
 
 			expect(output.buffer).toMatchSnapshot();
 		});
@@ -208,6 +320,26 @@ describe.each(['true', 'false'])('taskLog (isCI = %s)', (isCI) => {
 
 			log.success('success!', { showLog: true });
 
+			expect(output.buffer).toMatchSnapshot();
+		});
+
+		test('renders only latest carriage return frame when showLog = true', () => {
+			const log = prompts.taskLog({
+				input,
+				output,
+				title: 'foo',
+			});
+
+			log.message('◒  Building bundle', { raw: true });
+			log.message('\r◐  Building bundle', { raw: true });
+			log.message('\r◇  Bundle built', { raw: true });
+
+			log.success('success!', { showLog: true });
+
+			const finalLog = output.buffer.at(-1);
+			expect(finalLog).toContain('◇  Bundle built');
+			expect(finalLog).not.toContain('◒  Building bundle');
+			expect(finalLog).not.toContain('◐  Building bundle');
 			expect(output.buffer).toMatchSnapshot();
 		});
 	});
@@ -298,6 +430,34 @@ describe.each(['true', 'false'])('taskLog (isCI = %s)', (isCI) => {
 
 				log[method]('woo!', { showLog: true });
 
+				expect(output.buffer).toMatchSnapshot();
+			});
+
+			test('retainLog = true with limit does not accumulate overwritten spinner frames', () => {
+				const log = prompts.taskLog({
+					input,
+					output,
+					title: 'foo',
+					retainLog: true,
+					limit: 2,
+				});
+
+				log.message('step 1\n', { raw: true });
+				log.message('◒  step 2', { raw: true });
+				log.message('\r◐  step 2', { raw: true });
+				log.message('\r◇  step 2 done\n', { raw: true });
+				log.message('◒  step 3', { raw: true });
+				log.message('\r◇  step 3 done', { raw: true });
+
+				log[method]('woo!', { showLog: true });
+
+				const finalLog = output.buffer.at(-1);
+				expect(finalLog).toContain('step 1');
+				expect(finalLog).toContain('◇  step 2 done');
+				expect(finalLog).toContain('◇  step 3 done');
+				expect(finalLog).not.toContain('◒  step 2');
+				expect(finalLog).not.toContain('◐  step 2');
+				expect(finalLog).not.toContain('◒  step 3');
 				expect(output.buffer).toMatchSnapshot();
 			});
 		});
@@ -444,6 +604,35 @@ describe.each(['true', 'false'])('taskLog (isCI = %s)', (isCI) => {
 
 			group.success('Group success!');
 
+			expect(output.buffer).toMatchSnapshot();
+		});
+
+		test('tracks raw chunks and carriage returns independently per group', () => {
+			const log = prompts.taskLog({
+				title: 'Some log',
+				input,
+				output,
+			});
+			const group0 = log.group('Group 0');
+			const group1 = log.group('Group 1');
+
+			group0.message('◒  Group 0 loading', { raw: true });
+			group1.message('Group 1 header');
+			group0.message('\r◇  Group 0 ready', { raw: true });
+			group1.message('◒  Group 1 step', { raw: true });
+			group1.message(' still running', { raw: true });
+			group1.message('\r◇  Group 1 done', { raw: true });
+
+			log.error('overall error', { showLog: true });
+
+			const outputText = output.buffer.join('');
+			const finalGroupLogs = output.buffer.slice(-4).join('');
+			expect(outputText).toContain('overall error');
+			expect(finalGroupLogs).toContain('◇  Group 0 ready');
+			expect(finalGroupLogs).toContain('Group 1 header');
+			expect(finalGroupLogs).toContain('◇  Group 1 done');
+			expect(finalGroupLogs).not.toContain('◒  Group 0 loading');
+			expect(finalGroupLogs).not.toContain('◒  Group 1 step');
 			expect(output.buffer).toMatchSnapshot();
 		});
 	});

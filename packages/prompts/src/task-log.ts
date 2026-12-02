@@ -1,6 +1,7 @@
 import type { Writable } from 'node:stream';
 import { styleText } from 'node:util';
 import { getColumns } from '@clack/core';
+import stringWidth from 'fast-string-width';
 import { erase } from 'sisteransi';
 import {
 	type CommonOptions,
@@ -28,8 +29,10 @@ export interface TaskLogCompletionOptions {
 
 interface BufferEntry {
 	header?: string;
-	value: string;
-	full: string;
+	lines: string[];
+	full: string[];
+	lineOpen: boolean;
+	pendingCR: boolean;
 	result?: {
 		status: 'success' | 'error';
 		message: string;
@@ -41,12 +44,101 @@ const stripDestructiveANSI = (input: string): string => {
 	return input.replace(/\x1b\[(?:\d+;)*\d*[ABCDEFGHfJKSTsu]|\x1b\[(s|u)/g, '');
 };
 
+const createBuffer = (header?: string): BufferEntry => ({
+	header,
+	lines: [],
+	full: [],
+	lineOpen: false,
+	pendingCR: false,
+});
+
+const resetBuffer = (buffer: BufferEntry): void => {
+	buffer.lines = [];
+	buffer.full = [];
+	buffer.lineOpen = false;
+	buffer.pendingCR = false;
+	buffer.result = undefined;
+};
+
+const collapseCarriageReturn = (line: string): string => {
+	if (!line.includes('\r')) {
+		return line;
+	}
+	let current = '';
+	for (const segment of line.split('\r')) {
+		if (segment !== '') {
+			current = segment;
+		}
+	}
+	return current;
+};
+
+const appendLineMessage = (buffer: BufferEntry, sanitized: string): void => {
+	buffer.lineOpen = false;
+	buffer.pendingCR = false;
+	if (buffer.lines.length === 0 && sanitized === '') {
+		return;
+	}
+	for (const rawLine of sanitized.split(/\r?\n/)) {
+		buffer.lines.push(collapseCarriageReturn(rawLine));
+	}
+};
+
+const appendRawMessage = (buffer: BufferEntry, sanitized: string): void => {
+	let i = 0;
+	while (i < sanitized.length) {
+		const ch = sanitized[i];
+		if (ch === '\r') {
+			buffer.pendingCR = true;
+			i += 1;
+		} else if (ch === '\n') {
+			if (buffer.lineOpen) {
+				buffer.lineOpen = false;
+			} else {
+				buffer.lines.push('');
+			}
+			buffer.pendingCR = false;
+			i += 1;
+		} else {
+			let end = i + 1;
+			while (end < sanitized.length && sanitized[end] !== '\r' && sanitized[end] !== '\n') {
+				end += 1;
+			}
+			const segment = sanitized.slice(i, end);
+			const lastIndex = buffer.lines.length - 1;
+			const lastLine = buffer.lines[lastIndex];
+			if (!buffer.lineOpen || lastLine === undefined) {
+				buffer.lines.push(segment);
+				buffer.lineOpen = true;
+			} else if (buffer.pendingCR) {
+				buffer.lines[lastIndex] = segment;
+			} else {
+				buffer.lines[lastIndex] = `${lastLine}${segment}`;
+			}
+			buffer.pendingCR = false;
+			i = end;
+		}
+	}
+};
+
+const countLinesHeight = (lines: string[], columns: number, barSize: number): number => {
+	let height = 0;
+	for (const line of lines) {
+		const width = stringWidth(line);
+		if (width === 0) {
+			height += 1;
+		} else {
+			height += Math.ceil((width + barSize) / columns);
+		}
+	}
+	return height;
+};
+
 /**
  * Renders a log which clears on success and remains on failure
  */
 export const taskLog = (opts: TaskLogOptions) => {
 	const output: Writable = opts.output ?? process.stdout;
-	const columns = getColumns(output);
 	const secondarySymbol = styleText('gray', S_BAR);
 	const spacing = opts.spacing ?? 1;
 	const barSize = 3;
@@ -59,19 +151,14 @@ export const taskLog = (opts: TaskLogOptions) => {
 		output.write(`${secondarySymbol}\n`);
 	}
 
-	const buffers: [BufferEntry, ...BufferEntry[]] = [
-		{
-			value: '',
-			full: '',
-		},
-	];
-	let lastMessageWasRaw = false;
+	const buffers: [BufferEntry, ...BufferEntry[]] = [createBuffer()];
 
 	const clear = (clearTitle: boolean): void => {
 		if (buffers.length === 0) {
 			return;
 		}
 
+		const columns = getColumns(output);
 		let lines = 0;
 
 		if (clearTitle) {
@@ -79,25 +166,24 @@ export const taskLog = (opts: TaskLogOptions) => {
 		}
 
 		for (const buffer of buffers) {
-			const { value, result } = buffer;
-			let text = result?.message ?? value;
-
-			if (text.length === 0) {
+			const { result } = buffer;
+			if (result !== undefined) {
+				if (result.message.length === 0) {
+					continue;
+				}
+				lines += countLinesHeight(result.message.split('\n'), columns, barSize);
 				continue;
 			}
 
-			if (result === undefined && buffer.header !== undefined && buffer.header !== '') {
-				text += `\n${buffer.header}`;
+			if (buffer.lines.length === 0) {
+				continue;
 			}
 
-			const bufferHeight = text.split('\n').reduce((count, line) => {
-				if (line === '') {
-					return count + 1;
-				}
-				return count + Math.ceil((line.length + barSize) / columns);
-			}, 0);
+			if (buffer.header !== undefined && buffer.header !== '') {
+				lines += countLinesHeight(buffer.header.split('\n'), columns, barSize);
+			}
 
-			lines += bufferHeight;
+			lines += countLinesHeight(buffer.lines, columns, barSize);
 		}
 
 		if (lines > 0) {
@@ -106,7 +192,7 @@ export const taskLog = (opts: TaskLogOptions) => {
 		}
 	};
 	const printBuffer = (buffer: BufferEntry, messageSpacing?: number, full?: boolean): void => {
-		const messages = full ? `${buffer.full}\n${buffer.value}` : buffer.value;
+		const messageLines = full ? [...buffer.full, ...buffer.lines] : buffer.lines;
 		if (buffer.header !== undefined && buffer.header !== '') {
 			log.message(
 				buffer.header.split('\n').map((line) => styleText('bold', line)),
@@ -119,7 +205,7 @@ export const taskLog = (opts: TaskLogOptions) => {
 			);
 		}
 		log.message(
-			messages.split('\n').map((line) => styleText('dim', line)),
+			(messageLines.length > 0 ? messageLines : ['']).map((line) => styleText('dim', line)),
 			{
 				output,
 				secondarySymbol,
@@ -130,8 +216,12 @@ export const taskLog = (opts: TaskLogOptions) => {
 	};
 	const renderBuffer = (): void => {
 		for (const buffer of buffers) {
-			const { header, value, full } = buffer;
-			if ((header === undefined || header.length === 0) && value.length === 0) {
+			const { header, lines, full } = buffer;
+			if (
+				(header === undefined || header.length === 0) &&
+				lines.length === 0 &&
+				full.length === 0
+			) {
 				continue;
 			}
 			printBuffer(buffer, undefined, retainLog === true && full.length > 0);
@@ -139,21 +229,24 @@ export const taskLog = (opts: TaskLogOptions) => {
 	};
 	const message = (buffer: BufferEntry, msg: string, mopts?: TaskLogMessageOptions) => {
 		clear(false);
-		if ((mopts?.raw !== true || !lastMessageWasRaw) && buffer.value !== '') {
-			buffer.value += '\n';
+		const sanitized = stripDestructiveANSI(msg);
+		if (mopts?.raw === true) {
+			appendRawMessage(buffer, sanitized);
+		} else {
+			appendLineMessage(buffer, sanitized);
 		}
-		buffer.value += stripDestructiveANSI(msg);
-		lastMessageWasRaw = mopts?.raw === true;
 		if (opts.limit !== undefined) {
-			const lines = buffer.value.split('\n');
-			const linesToRemove = lines.length - opts.limit;
+			const linesToRemove = buffer.lines.length - opts.limit;
 			if (linesToRemove > 0) {
-				const removedLines = lines.splice(0, linesToRemove);
+				const removedLines = buffer.lines.splice(0, linesToRemove);
 				if (retainLog) {
-					buffer.full += (buffer.full === '' ? '' : '\n') + removedLines.join('\n');
+					buffer.full.push(...removedLines);
+				}
+				if (buffer.lines.length === 0) {
+					buffer.lineOpen = false;
+					buffer.pendingCR = false;
 				}
 			}
-			buffer.value = lines.join('\n');
 		}
 		if (isTTY) {
 			printBuffers();
@@ -167,7 +260,7 @@ export const taskLog = (opts: TaskLogOptions) => {
 				} else {
 					log.success(buffer.result.message, { output, secondarySymbol, spacing: 0 });
 				}
-			} else if (buffer.value !== '') {
+			} else if (buffer.lines.length > 0) {
 				printBuffer(buffer, 0);
 			}
 		}
@@ -187,11 +280,7 @@ export const taskLog = (opts: TaskLogOptions) => {
 			message(buffers[0], msg, mopts);
 		},
 		group(name: string) {
-			const buffer: BufferEntry = {
-				header: name,
-				value: '',
-				full: '',
-			};
+			const buffer = createBuffer(name);
 			buffers.push(buffer);
 			return {
 				message(msg: string, mopts?: TaskLogMessageOptions) {
@@ -219,8 +308,7 @@ export const taskLog = (opts: TaskLogOptions) => {
 			}
 			// clear buffer since error is an end state
 			buffers.splice(1, buffers.length - 1);
-			buffers[0].value = '';
-			buffers[0].full = '';
+			resetBuffer(buffers[0]);
 		},
 		success(message: string, opts?: TaskLogCompletionOptions): void {
 			clear(true);
@@ -230,8 +318,7 @@ export const taskLog = (opts: TaskLogOptions) => {
 			}
 			// clear buffer since success is an end state
 			buffers.splice(1, buffers.length - 1);
-			buffers[0].value = '';
-			buffers[0].full = '';
+			resetBuffer(buffers[0]);
 		},
 	};
 };
