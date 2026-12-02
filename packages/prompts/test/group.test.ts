@@ -1,278 +1,132 @@
-import { BACK_SYMBOL, CANCEL_SYMBOL, isBack, settings } from '@clack/core';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { Key } from 'node:readline';
+import { Prompt, settings } from '@clack/core';
+import { beforeEach, describe, expect, test } from 'vitest';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
 
-const SHIFT_TAB = '\x1b[Z';
+const ENTER: Key = { name: 'return' };
+const DOWN: Key = { name: 'down' };
+const SHIFT_TAB: Key = { name: 'tab', shift: true, sequence: '\x1b[Z' };
+
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching ANSI escapes is the point
+const TERMINAL_TOKEN = /\x1b\[(\??)(\d*)([A-Za-z])|\n|[^\x1b\n]/gu;
+
+/** Replays `output` on a minimal terminal and returns what is left on screen. */
+function screen(output: MockWritable) {
+	const lines = [''];
+	let row = 0;
+	let col = 0;
+	for (const [token, privateMode, n, command] of output.buffer.join('').matchAll(TERMINAL_TOKEN)) {
+		if (token === '\n') {
+			row++;
+			col = 0;
+		} else if (command === undefined) {
+			const line = (lines[row] ?? '').padEnd(col);
+			lines[row] = line.slice(0, col) + token + line.slice(col + 1);
+			col++;
+		} else if (!privateMode) {
+			const count = Number(n || 1);
+			if (command === 'A') row = Math.max(0, row - count);
+			if (command === 'B') row += count;
+			if (command === 'C') col += count;
+			if (command === 'D') col = Math.max(0, col - count);
+			if (command === 'G') col = 0;
+			if (command === 'K') lines[row] = '';
+			if (command === 'J') {
+				lines[row] = (lines[row] ?? '').slice(0, col);
+				lines.length = row + 1;
+			}
+		}
+		lines[row] ??= '';
+	}
+	return lines.join('\n').trimEnd();
+}
 
 describe('group', () => {
-	afterEach(() => {
-		settings.aliases.delete(SHIFT_TAB);
-		vi.restoreAllMocks();
+	let input: MockReadable;
+	let output: MockWritable;
+	let visits: string[];
+
+	beforeEach(() => {
+		input = new MockReadable();
+		output = new MockWritable();
+		visits = [];
 	});
 
-	test('collects each prompt result into one object', async () => {
-		const result = await prompts.group({
-			a: () => Promise.resolve('a1'),
-			b: () => Promise.resolve('b1'),
-		});
-		expect(result).toEqual({ a: 'a1', b: 'b1' });
-	});
+	/** A step showing a select over `x`/`y` that types the next batch of keys on each visit. */
+	const select = (name: string, keysPerVisit: Key[][] = []) => {
+		let visit = 0;
+		return ({ previous }: { previous?: string }) => {
+			visits.push(name);
+			const result = prompts.select({
+				message: name,
+				options: [{ value: 'x' }, { value: 'y' }],
+				initialValue: previous,
+				input,
+				output,
+			});
+			for (const key of keysPerVisit[visit++] ?? [ENTER]) input.emit('keypress', '', key);
+			return result;
+		};
+	};
 
-	test('a step returning BACK_SYMBOL returns to the previous step', async () => {
-		const visits: string[] = [];
-		let bWentBack = false;
-		const result = await prompts.group({
-			a: () => {
-				visits.push('a');
-				return Promise.resolve('a1');
-			},
-			b: () => {
-				visits.push('b');
-				if (!bWentBack) {
-					bWentBack = true;
-					return Promise.resolve(BACK_SYMBOL);
-				}
-				return Promise.resolve('b1');
-			},
-		});
-		expect(visits).toEqual(['a', 'b', 'a', 'b']);
-		expect(result).toEqual({ a: 'a1', b: 'b1' });
-	});
-
-	test('offers the previous answer back to a revisited step', async () => {
-		const seenPrev: unknown[] = [];
-		let bWentBack = false;
-		await prompts.group({
-			a: ({ previous }) => {
-				seenPrev.push(previous);
-				return Promise.resolve('a-val');
-			},
-			b: () => {
-				if (!bWentBack) {
-					bWentBack = true;
-					return Promise.resolve(BACK_SYMBOL);
-				}
-				return Promise.resolve('b-val');
-			},
-		});
-		// `a` runs twice: first with no previous, then (after going back) with its kept answer.
-		expect(seenPrev).toEqual([undefined, 'a-val']);
-	});
-
-	test('preserves a submitted answer when returning to its step from further ahead', async () => {
-		const bPrev: unknown[] = [];
-		let cWentBack = false;
-		const result = await prompts.group({
-			a: () => Promise.resolve('a'),
-			b: ({ previous }) => {
-				bPrev.push(previous);
-				return Promise.resolve('b-val');
-			},
-			c: () => {
-				if (!cWentBack) {
-					cWentBack = true;
-					return Promise.resolve(BACK_SYMBOL);
-				}
-				return Promise.resolve('c');
-			},
-		});
-		// c goes back to b; b is re-offered its earlier answer.
-		expect(bPrev).toEqual([undefined, 'b-val']);
-		expect(result).toEqual({ a: 'a', b: 'b-val', c: 'c' });
-	});
-
-	test('calls onBack with the step being left and the step returned to', async () => {
-		const onBack = vi.fn();
-		let bWentBack = false;
-		await prompts.group(
-			{
-				a: () => Promise.resolve('a1'),
-				b: () => {
-					if (!bWentBack) {
-						bWentBack = true;
-						return Promise.resolve(BACK_SYMBOL);
-					}
-					return Promise.resolve('b1');
-				},
-			},
-			{ onBack }
-		);
-		expect(onBack).toHaveBeenCalledTimes(1);
-		expect(onBack.mock.calls[0]?.[0]).toMatchObject({ from: 'b', to: 'a' });
-	});
-
-	test('disables back on the first step and enables it afterwards', async () => {
-		const aliasDuring: boolean[] = [];
-		let bWentBack = false;
-		await prompts.group({
-			a: () => {
-				aliasDuring.push(settings.aliases.has(SHIFT_TAB));
-				return Promise.resolve('a');
-			},
-			b: () => {
-				aliasDuring.push(settings.aliases.has(SHIFT_TAB));
-				if (!bWentBack) {
-					bWentBack = true;
-					return Promise.resolve(BACK_SYMBOL);
-				}
-				return Promise.resolve('b');
-			},
-		});
-		// a (root) -> off, b -> on, back to a -> off, b -> on.
-		expect(aliasDuring).toEqual([false, true, false, true]);
-	});
-
-	test('a forced BACK on the first step is ignored (re-runs, never goes out of range)', async () => {
-		let count = 0;
-		const result = await prompts.group({
-			a: () => {
-				count++;
-				return Promise.resolve(count === 1 ? BACK_SYMBOL : 'a-final');
-			},
-		});
-		expect(count).toBe(2);
-		expect(result).toEqual({ a: 'a-final' });
-	});
-
-	test('going back past a skipped conditional step reaches the step before it', async () => {
-		const visits: string[] = [];
-		let cBack = 0;
-		const result = await prompts.group({
-			a: () => {
-				visits.push('a');
-				return Promise.resolve('a1');
-			},
-			// Conditional step: opts out by returning `undefined`, so it is never
-			// shown and must not be a `back` target.
-			b: () => {
-				visits.push('b');
-				return undefined;
-			},
-			c: () => {
-				visits.push('c');
-				// Go back once (should land on `a`, not the skipped `b`), then answer.
-				if (cBack < 1) {
-					cBack++;
-					return Promise.resolve(BACK_SYMBOL);
-				}
-				return Promise.resolve('c1');
-			},
-		});
-		// a -> b(skipped) -> c -> back -> a -> b(skipped) -> c.
-		expect(visits).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
-		expect(result).toEqual({ a: 'a1', b: undefined, c: 'c1' });
-	});
-
-	test('onBack skips over a conditional step and reports the displayed step', async () => {
-		const onBack = vi.fn();
-		let cBack = 0;
-		await prompts.group(
-			{
-				a: () => Promise.resolve('a1'),
-				b: () => undefined,
-				c: () => {
-					if (cBack < 1) {
-						cBack++;
-						return Promise.resolve(BACK_SYMBOL);
-					}
-					return Promise.resolve('c1');
-				},
-			},
-			{ onBack }
-		);
-		expect(onBack).toHaveBeenCalledTimes(1);
-		// Returns to `a`, the previous *displayed* step, not the skipped `b`.
-		expect(onBack.mock.calls[0]?.[0]).toMatchObject({ from: 'c', to: 'a' });
-	});
-
-	test('navigate:false disables back and never binds Shift+Tab', async () => {
-		const result = await prompts.group(
-			{ a: () => Promise.resolve(BACK_SYMBOL) },
-			{ navigate: false }
-		);
-		expect(isBack(result.a)).toBe(true);
-		expect(settings.aliases.has(SHIFT_TAB)).toBe(false);
-	});
-
-	test('restores the Shift+Tab alias state after running', async () => {
-		expect(settings.aliases.has(SHIFT_TAB)).toBe(false);
-		await prompts.group({ a: () => Promise.resolve('a1') });
-		expect(settings.aliases.has(SHIFT_TAB)).toBe(false);
-	});
-
-	test('onCancel still fires and collects results', async () => {
-		const onCancel = vi.fn();
+	test('goes back to the last step that showed a prompt and restores its answer', async () => {
 		const result = await prompts.group(
 			{
-				a: () => Promise.resolve('a1'),
-				b: () => Promise.resolve(CANCEL_SYMBOL),
+				a: select('a', [[DOWN, ENTER], [ENTER]]),
+				// Shows nothing, even though it is async.
+				b: async () => {
+					visits.push('b');
+					return undefined;
+				},
+				// Runs work without a prompt.
+				c: async () => {
+					visits.push('c');
+					return 'done';
+				},
+				d: select('d', [[SHIFT_TAB], [ENTER]]),
 			},
-			{ onCancel }
+			{ navigate: true }
 		);
-		expect(onCancel).toHaveBeenCalledTimes(1);
-		expect(result).toMatchObject({ a: 'a1', b: 'canceled' });
-	});
-});
 
-describe('back navigation (core wiring)', () => {
-	afterEach(() => {
-		settings.aliases.delete(SHIFT_TAB);
-	});
-
-	test('Shift+Tab resolves a text prompt to BACK_SYMBOL when the back action is bound', async () => {
-		settings.aliases.set(SHIFT_TAB, 'back');
-		const input = new MockReadable();
-		const output = new MockWritable();
-		const result = prompts.text({ message: 'foo', input, output });
-		input.emit('keypress', '', { name: 'tab', shift: true, sequence: SHIFT_TAB });
-		const value = await result;
-		expect(isBack(value)).toBe(true);
+		expect(visits).toEqual(['a', 'b', 'c', 'd', 'a', 'b', 'c', 'd']);
+		// `a` was offered `y` back as `previous`, so Enter kept it.
+		expect(result).toEqual({ a: 'y', b: undefined, c: 'done', d: 'x' });
+		// Leaves no global state behind.
+		expect(Prompt.navigator).toBeUndefined();
+		expect(settings.aliases.has(SHIFT_TAB.sequence as string)).toBe(false);
 	});
 
-	test('going back leaves no "undefined" in the rendered output', async () => {
-		settings.aliases.set(SHIFT_TAB, 'back');
-		const input = new MockReadable();
-		const output = new MockWritable();
-		const result = prompts.select({
-			message: 'pick one',
-			options: [{ value: 'opt0' }, { value: 'opt1' }],
-			input,
-			output,
+	test('going back leaves the same screen as never going back', async () => {
+		await prompts.group(
+			{ a: select('a'), b: select('b'), c: select('c', [[SHIFT_TAB], [ENTER]]) },
+			{ navigate: true }
+		);
+		const withBack = screen(output);
+
+		output = new MockWritable();
+		await prompts.group({ a: select('a'), b: select('b'), c: select('c') }, { navigate: true });
+
+		expect(withBack).toBe(screen(output));
+	});
+
+	test('Shift+Tab does nothing on the first step', async () => {
+		const result = await prompts.group(
+			{ a: select('a', [[SHIFT_TAB, ENTER]]) },
+			{ navigate: true }
+		);
+
+		expect(visits).toEqual(['a']);
+		expect(result).toEqual({ a: 'x' });
+	});
+
+	test('Shift+Tab does nothing unless navigate is enabled', async () => {
+		const result = await prompts.group({
+			a: select('a'),
+			b: select('b', [[SHIFT_TAB, DOWN, ENTER]]),
 		});
-		input.emit('keypress', '', { name: 'tab', shift: true, sequence: SHIFT_TAB });
-		await result;
-		expect(output.buffer.join('')).not.toContain('undefined');
-	});
 
-	test('Shift+Tab resolves a select prompt to BACK_SYMBOL', async () => {
-		settings.aliases.set(SHIFT_TAB, 'back');
-		const input = new MockReadable();
-		const output = new MockWritable();
-		const result = prompts.select({
-			message: 'pick one',
-			options: [{ value: 'opt0' }, { value: 'opt1' }],
-			input,
-			output,
-		});
-		input.emit('keypress', '', { name: 'tab', shift: true, sequence: SHIFT_TAB });
-		const value = await result;
-		expect(isBack(value)).toBe(true);
-	});
-
-	test('a select prompt without the back action is unaffected by Shift+Tab', async () => {
-		const input = new MockReadable();
-		const output = new MockWritable();
-		const result = prompts.select({
-			message: 'pick one',
-			options: [{ value: 'opt0' }, { value: 'opt1' }],
-			input,
-			output,
-		});
-		// No `back` alias bound: Shift+Tab does nothing, Enter still submits.
-		input.emit('keypress', '', { name: 'tab', shift: true, sequence: SHIFT_TAB });
-		input.emit('keypress', '', { name: 'return' });
-		const value = await result;
-		expect(value).toBe('opt0');
+		expect(visits).toEqual(['a', 'b']);
+		expect(result).toEqual({ a: 'x', b: 'y' });
 	});
 });

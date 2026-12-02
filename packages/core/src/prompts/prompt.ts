@@ -6,7 +6,6 @@ import { cursor, erase } from 'sisteransi';
 import type { ClackEvents, ClackState } from '../types.js';
 import type { Action } from '../utils/index.js';
 import {
-	BACK_SYMBOL,
 	CANCEL_SYMBOL,
 	diffLines,
 	getColumns,
@@ -40,10 +39,27 @@ export interface PromptOptions<TValue, Self extends Prompt<TValue>> {
 	signal?: AbortSignal;
 }
 
+/**
+ * @internal Lets the `group` utility in `@clack/prompts` follow the prompts it
+ * runs so it can navigate back. Not part of the public API.
+ */
+export interface PromptNavigator {
+	/** Whether the active prompt may go back right now. */
+	canGoBack(): boolean;
+	/** The user went back from the active prompt, which is now closed and erased. */
+	back(): void;
+	/** A prompt was submitted or canceled, leaving `rows` lines on `output`. */
+	finalized(output: Writable, rows: number): void;
+}
+
 export default class Prompt<TValue> {
+	/** @internal See {@link PromptNavigator}. */
+	static navigator: PromptNavigator | undefined;
+
 	protected input: Readable;
 	protected output: Writable;
 	private _abortSignal?: AbortSignal;
+	private _closed = false;
 
 	private rl: ReadLine | undefined;
 	private opts: Omit<PromptOptions<TValue, Prompt<TValue>>, 'render' | 'input' | 'output'>;
@@ -147,8 +163,7 @@ export default class Prompt<TValue> {
 	}
 
 	public prompt() {
-		type Resolution = TValue | typeof CANCEL_SYMBOL | typeof BACK_SYMBOL | undefined;
-		return new Promise<Resolution>((resolve) => {
+		return new Promise<TValue | typeof CANCEL_SYMBOL | undefined>((resolve) => {
 			if (this._abortSignal) {
 				if (this._abortSignal.aborted) {
 					this.state = 'cancel';
@@ -160,6 +175,7 @@ export default class Prompt<TValue> {
 				this._abortSignal.addEventListener(
 					'abort',
 					() => {
+						if (this._closed) return;
 						this.state = 'cancel';
 						this.close();
 					},
@@ -197,12 +213,6 @@ export default class Prompt<TValue> {
 				this.output.off('resize', this.render);
 				setRawMode(this.input, false);
 				resolve(CANCEL_SYMBOL);
-			});
-			this.once('back', () => {
-				this.output.write(cursor.show);
-				this.output.off('resize', this.render);
-				setRawMode(this.input, false);
-				resolve(BACK_SYMBOL);
 			});
 
 			// No answer can arrive once the input has ended (e.g. stdin is
@@ -257,6 +267,13 @@ export default class Prompt<TValue> {
 			return;
 		}
 
+		// Inside a `group` with back navigation, `back` leaves this prompt for the
+		// previous step. Prompts outside such a group ignore it.
+		if (Prompt.navigator?.canGoBack() && isActionKey([char, key?.name, key?.sequence], 'back')) {
+			this.goBack();
+			return;
+		}
+
 		if (this._track && key.name !== 'return') {
 			if (key.name && this._isActionKey(char, key)) {
 				this.rl?.write(null, { ctrl: true, name: 'h' });
@@ -308,20 +325,12 @@ export default class Prompt<TValue> {
 		if (isActionKey([char, key?.name, key?.sequence], 'cancel')) {
 			this.state = 'cancel';
 		}
-		// `back` lets a caller (e.g. the `group` utility) return to a previous
-		// step. It is unbound by default, so standalone prompts are unaffected.
-		if (this.state !== 'cancel' && isActionKey([char, key?.name, key?.sequence], 'back')) {
-			this.state = 'back';
-		}
 
-		if (this.state === 'submit' || this.state === 'cancel' || this.state === 'back') {
+		if (this.state === 'submit' || this.state === 'cancel') {
 			this.emit('finalize');
 		}
-		// `back` leaves no frame behind (see close()), so skip its render.
-		if (this.state !== 'back') {
-			this.render();
-		}
-		if (this.state === 'submit' || this.state === 'cancel' || this.state === 'back') {
+		this.render();
+		if (this.state === 'submit' || this.state === 'cancel') {
 			this.close();
 		}
 	}
@@ -330,26 +339,47 @@ export default class Prompt<TValue> {
 		this.input.unpipe();
 		this.input.removeListener('keypress', this.onKeypress);
 		this.input.removeListener('end', this.onInputEnd);
-		if (this.state === 'back') {
-			// Going back: erase this step's output so navigation stays clean,
-			// rather than leaving a finalized frame behind like submit/cancel do.
-			this.restoreCursor();
-			this.output.write(erase.down());
-		} else {
-			this.output.write('\n');
-		}
+		this.output.write('\n');
+		// The final frame plus the newline above stay on screen.
+		Prompt.navigator?.finalized(this.output, this.frameLines() + 1);
 		setRawMode(this.input, false);
 		this.rl?.close();
 		this.rl = undefined;
+		this._closed = true;
 		this.emit(`${this.state}`, this.value);
 		this.unsubscribe();
 	}
 
-	private restoreCursor() {
-		const lines =
+	/**
+	 * Leaves this prompt for the previous step of a `group`: erases its frame and
+	 * tears it down without resolving, since the group abandons this step.
+	 */
+	private goBack() {
+		this.restoreCursor();
+		this.output.write(erase.down());
+		this.output.write(cursor.show);
+		this.output.off('resize', this.render);
+		this.input.unpipe();
+		this.input.removeListener('keypress', this.onKeypress);
+		this.input.removeListener('end', this.onInputEnd);
+		setRawMode(this.input, false);
+		this.rl?.close();
+		this.rl = undefined;
+		this._closed = true;
+		this.unsubscribe();
+		Prompt.navigator?.back();
+	}
+
+	/** Line breaks in the last rendered frame, i.e. how far below its top the cursor is. */
+	private frameLines() {
+		return (
 			wrapAnsi(this._prevFrame, getColumns(this.output), { hard: true, trim: false }).split('\n')
-				.length - 1;
-		this.output.write(cursor.move(-999, lines * -1));
+				.length - 1
+		);
+	}
+
+	private restoreCursor() {
+		this.output.write(cursor.move(-999, this.frameLines() * -1));
 	}
 
 	private render() {

@@ -549,4 +549,65 @@ describe('Prompt', () => {
 		expect(instance.state).to.equal('submit');
 		expect(instance.error).to.equal('');
 	});
+
+	describe('navigator', () => {
+		const SHIFT_TAB = { name: 'tab', shift: true, sequence: '\x1b[Z' };
+		const navigator = (canGoBack: boolean) => ({
+			canGoBack: () => canGoBack,
+			back: vi.fn(),
+			finalized: vi.fn(),
+		});
+
+		beforeEach(() => {
+			settings.aliases.set(SHIFT_TAB.sequence, 'back');
+		});
+
+		afterEach(() => {
+			Prompt.navigator = undefined;
+			settings.aliases.delete(SHIFT_TAB.sequence);
+		});
+
+		test('ignores back without a navigator that allows it', async () => {
+			for (const nav of [undefined, navigator(false)]) {
+				Prompt.navigator = nav;
+				const instance = new Prompt({ input, output, render: () => 'foo' });
+				const resultPromise = instance.prompt();
+				input.emit('keypress', '', SHIFT_TAB);
+				input.emit('keypress', '', { name: 'return' });
+				expect(await resultPromise).to.equal(undefined);
+				if (nav) expect(nav.back).not.toHaveBeenCalled();
+			}
+		});
+
+		test('on back, erases its frame and notifies the navigator without resolving', async () => {
+			const nav = navigator(true);
+			Prompt.navigator = nav;
+			const instance = new Prompt({ input, output, render: () => 'foo\nbar' });
+			const settled = vi.fn();
+			instance.prompt().then(settled);
+			input.emit('keypress', '', SHIFT_TAB);
+			await waitForTick();
+
+			expect(nav.back).toHaveBeenCalledOnce();
+			expect(nav.finalized).not.toHaveBeenCalled();
+			expect(settled).not.toHaveBeenCalled();
+			expect(output.buffer.slice(-3)).to.deep.equal([
+				cursor.move(-999, -1),
+				erase.down(),
+				cursor.show,
+			]);
+		});
+
+		test('reports the rows a finalized prompt leaves on screen', async () => {
+			const nav = navigator(false);
+			Prompt.navigator = nav;
+			const instance = new Prompt({ input, output, render: () => 'foo\nbar' });
+			const resultPromise = instance.prompt();
+			input.emit('keypress', '', { name: 'return' });
+			await resultPromise;
+
+			// `foo` and `bar`; the newline written on close puts the cursor below them.
+			expect(nav.finalized).toHaveBeenCalledWith(output, 2);
+		});
+	});
 });
