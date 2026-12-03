@@ -46,8 +46,13 @@ export const multiline = (opts: MultiLineOptions) => {
 		input: opts.input,
 		render() {
 			const hasGuide = opts?.withGuide ?? settings.withGuide;
-			const titlePrefix = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${symbol(this.state)}  `;
-			const title = `${titlePrefix}${opts.message}\n`;
+			const wrappedMessage = wrapTextWithPrefix(
+				opts.output,
+				opts.message,
+				hasGuide ? `${styleText('gray', S_BAR)}  ` : '',
+				`${symbol(this.state)}  `
+			);
+			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;
 			const placeholder =
 				opts.placeholder && opts.placeholder.length > 0
 					? // biome-ignore lint/style/noNonNullAssertion: guarded by placeholder.length > 0
