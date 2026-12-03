@@ -50,7 +50,13 @@ export const selectKey = <Value extends string>(opts: SelectKeyOptions<Value>) =
 		caseSensitive: opts.caseSensitive,
 		render() {
 			const hasGuide = opts.withGuide ?? settings.withGuide;
-			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${symbol(this.state)}  ${opts.message}\n`;
+			const wrappedMessage = wrapTextWithPrefix(
+				opts.output,
+				opts.message,
+				hasGuide ? `${styleText('gray', S_BAR)}  ` : '',
+				`${symbol(this.state)}  `
+			);
+			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;
 
 			switch (this.state) {
 				case 'submit': {

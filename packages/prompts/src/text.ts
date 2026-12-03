@@ -1,6 +1,6 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL, Validate } from '@clack/core';
-import { settings, TextPrompt } from '@clack/core';
+import { settings, TextPrompt, wrapTextWithPrefix } from '@clack/core';
 import { type CommonOptions, S_BAR, S_BAR_END, symbol } from './common.js';
 
 /**
@@ -66,8 +66,13 @@ export const text = (opts: TextOptions) => {
 		input: opts.input,
 		render() {
 			const hasGuide = opts?.withGuide ?? settings.withGuide;
-			const titlePrefix = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${symbol(this.state)}  `;
-			const title = `${titlePrefix}${opts.message}\n`;
+			const wrappedMessage = wrapTextWithPrefix(
+				opts.output,
+				opts.message,
+				hasGuide ? `${styleText('gray', S_BAR)}  ` : '',
+				`${symbol(this.state)}  `
+			);
+			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;
 			const placeholder =
 				opts.placeholder && opts.placeholder.length > 0
 					? // biome-ignore lint/style/noNonNullAssertion: guarded by placeholder.length > 0
