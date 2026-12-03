@@ -277,14 +277,18 @@ export default class Prompt<TValue> {
 
 		if (key?.name === 'return' && this._shouldSubmit(char, key)) {
 			if (this.opts.validate) {
-				const problemResult = runValidation(this.opts.validate, this.value);
 				let problem: string | Error | undefined;
-				if (problemResult instanceof Promise) {
-					this.state = 'validating';
-					this.render();
-					problem = await problemResult;
-				} else {
-					problem = problemResult;
+				try {
+					const problemResult = runValidation(this.opts.validate, this.value);
+					if (problemResult instanceof Promise) {
+						this.state = 'validating';
+						this.render();
+						problem = await problemResult;
+					} else {
+						problem = problemResult;
+					}
+				} catch (err) {
+					problem = err instanceof Error ? err : String(err);
 				}
 				if (problem) {
 					this.error = problem instanceof Error ? problem.message : problem;

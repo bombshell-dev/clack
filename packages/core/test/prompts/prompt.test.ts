@@ -516,6 +516,45 @@ describe('Prompt', () => {
 		expect(instance.error).to.equal('');
 	});
 
+	test('shows errors thrown by a validator as the validation message', () => {
+		const instance = new Prompt<string>({
+			input,
+			output,
+			render: () => 'foo',
+			validate: () => {
+				throw new Error('validator blew up');
+			},
+		});
+		instance.prompt();
+
+		instance.value = 'anything';
+		input.emit('keypress', '', { name: 'return' });
+
+		expect(instance.state).to.equal('error');
+		expect(instance.error).to.equal('validator blew up');
+	});
+
+	test('shows errors rejected by an async validator as the validation message', async () => {
+		const instance = new Prompt<string>({
+			input,
+			output,
+			render: () => 'foo',
+			validate: async () => {
+				await waitForTick();
+				throw new Error('async validator blew up');
+			},
+		});
+		instance.prompt();
+
+		instance.value = 'anything';
+		input.emit('keypress', '', { name: 'return' });
+
+		expect(instance.state).to.equal('validating');
+		await waitForTick();
+		expect(instance.state).to.equal('error');
+		expect(instance.error).to.equal('async validator blew up');
+	});
+
 	test('ignores keypresses while async validation is pending', async () => {
 		const eventSpy = vi.fn();
 		let resolveValidation: (problem: string | undefined) => void;
