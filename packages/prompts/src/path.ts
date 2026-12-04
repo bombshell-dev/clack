@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Validate } from '@clack/core';
 import { runValidation } from '@clack/core';
@@ -41,6 +41,18 @@ export interface PathOptions extends CommonOptions {
 	 */
 	validate?: Validate<string>;
 }
+
+/**
+ * Whether the path is a directory or a symlink to one. Broken and circular symlinks
+ * make `statSync` throw, so they count as files instead of failing the whole listing.
+ */
+const isDirectory = (path: string): boolean => {
+	try {
+		return statSync(path).isDirectory();
+	} catch {
+		return false;
+	}
+};
 
 /**
  * The `path` prompt extends `autocomplete` to provide file and directory suggestions.
@@ -93,8 +105,7 @@ export const path = (opts: PathOptions) => {
 				if (!existsSync(userInput)) {
 					searchPath = dirname(userInput);
 				} else {
-					const stat = lstatSync(userInput);
-					if (stat.isDirectory() && (!opts.directory || hasTrailingSeparator)) {
+					if (isDirectory(userInput) && (!opts.directory || hasTrailingSeparator)) {
 						searchPath = userInput;
 					} else {
 						searchPath = dirname(userInput);
@@ -108,11 +119,10 @@ export const path = (opts: PathOptions) => {
 				const items = readdirSync(searchPath)
 					.map((item) => {
 						const path = join(searchPath, item);
-						const stats = lstatSync(path);
 						return {
 							name: item,
 							path,
-							isDirectory: stats.isDirectory(),
+							isDirectory: isDirectory(path),
 						};
 					})
 					.filter(

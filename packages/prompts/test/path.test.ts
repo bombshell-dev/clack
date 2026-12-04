@@ -294,6 +294,92 @@ describe.each(['true', 'false'])('text (isCI = %s)', (isCI) => {
 		expect(value).toBe('/tmp/foo');
 	});
 
+	describe('symlinks', () => {
+		beforeEach(() => {
+			vol.symlinkSync('/tmp/hello', '/tmp/link');
+			vol.symlinkSync('/tmp/missing', '/tmp/link-broken');
+			vol.symlinkSync('/tmp/root.zip', '/tmp/link-file');
+		});
+
+		test('directory mode suggests symlinks to directories', async () => {
+			const result = prompts.path({
+				message: 'foo',
+				root: '/tmp/',
+				directory: true,
+				input,
+				output,
+			});
+
+			input.emit('keypress', 'l', { name: 'l' });
+			input.emit('keypress', '', { name: 'return' });
+			// cancel instead of hanging if return did not submit
+			input.emit('keypress', '', { name: 'escape' });
+
+			expect(await result).toBe('/tmp/link');
+		});
+
+		test('directory mode submits an initial value that is a symlink to a directory', async () => {
+			const result = prompts.path({
+				message: 'foo',
+				initialValue: '/tmp/link',
+				directory: true,
+				input,
+				output,
+			});
+
+			input.emit('keypress', '', { name: 'return' });
+			input.emit('keypress', '', { name: 'escape' });
+
+			expect(await result).toBe('/tmp/link');
+		});
+
+		test.each(['broken', 'file'])(
+			'directory mode does not suggest a symlink that is not a directory (%s)',
+			async (kind) => {
+				const result = prompts.path({
+					message: 'foo',
+					initialValue: `/tmp/link-${kind}`,
+					directory: true,
+					input,
+					output,
+				});
+
+				input.emit('keypress', '', { name: 'return' });
+				input.emit('keypress', '', { name: 'escape' });
+
+				expect(prompts.isCancel(await result)).toBe(true);
+			}
+		);
+
+		test('default mode lists the contents of a symlinked root', async () => {
+			const result = prompts.path({
+				message: 'foo',
+				root: '/tmp/link',
+				input,
+				output,
+			});
+
+			input.emit('keypress', '', { name: 'return' });
+			input.emit('keypress', '', { name: 'escape' });
+
+			expect(await result).toBe('/tmp/link/jeanne.png');
+		});
+
+		test('default mode still allows selecting broken symlinks', async () => {
+			const result = prompts.path({
+				message: 'foo',
+				initialValue: '/tmp/link-broken',
+				input,
+				output,
+			});
+
+			input.emit('keypress', '', { name: 'return' });
+			input.emit('keypress', '', { name: 'escape' });
+
+			expect(await result).toBe('/tmp/link-broken');
+		});
+	});
+
 	test('default mode allows selecting files', async () => {
 		const result = prompts.path({
 			message: 'foo',
