@@ -281,6 +281,33 @@ describe('Prompt', () => {
 		]);
 	});
 
+	test('ignores abort signal after submit', async () => {
+		const abortController = new AbortController();
+		const onFinalize = vi.fn();
+
+		const instance = new Prompt({
+			input,
+			output,
+			render() {
+				return this.state === 'cancel' ? 'cancelled' : 'foo';
+			},
+			signal: abortController.signal,
+		});
+		instance.on('finalize', onFinalize);
+
+		const resultPromise = instance.prompt();
+		input.emit('keypress', '', { name: 'return' });
+		await resultPromise;
+
+		output.buffer = [];
+		onFinalize.mockClear();
+		abortController.abort();
+
+		expect(instance.state).to.equal('submit');
+		expect(onFinalize).not.toHaveBeenCalled();
+		expect(output.buffer).to.deep.equal([]);
+	});
+
 	test('returns immediately if signal is already aborted', () => {
 		const abortController = new AbortController();
 		abortController.abort();

@@ -154,16 +154,7 @@ export default class Prompt<TValue> {
 					return resolve(CANCEL_SYMBOL);
 				}
 
-				this._abortSignal.addEventListener(
-					'abort',
-					() => {
-						this.state = 'cancel';
-						this.emit('finalize');
-						this.render();
-						this.close();
-					},
-					{ once: true }
-				);
+				this._abortSignal.addEventListener('abort', this.#onAbort, { once: true });
 			}
 
 			this.rl = readline.createInterface({
@@ -293,7 +284,15 @@ export default class Prompt<TValue> {
 		}
 	}
 
+	#onAbort = () => {
+		this.state = 'cancel';
+		this.emit('finalize');
+		this.render();
+		this.close();
+	};
+
 	protected close() {
+		this._abortSignal?.removeEventListener('abort', this.#onAbort);
 		this.input.unpipe();
 		this.input.removeListener('keypress', this.onKeypress);
 		this.output.write('\n');
