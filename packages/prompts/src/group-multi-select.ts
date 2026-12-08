@@ -10,6 +10,7 @@ import {
 	S_CHECKBOX_INACTIVE,
 	S_CHECKBOX_SELECTED,
 	symbol,
+	symbolBar,
 } from './common.js';
 import { limitOptions } from './limit-options.js';
 import { MULTISELECT_INSTRUCTIONS } from './multi-select.js';
@@ -224,7 +225,13 @@ export const groupMultiselect = <Value>(opts: GroupMultiSelectOptions<Value>) =>
 		},
 		render() {
 			const hasGuide = opts.withGuide ?? settings.withGuide;
-			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${symbol(this.state)}  ${opts.message}\n`;
+			const wrappedMessage = wrapTextWithPrefix(
+				opts.output,
+				opts.message,
+				hasGuide ? `${symbolBar(this.state)}  ` : '',
+				`${symbol(this.state)}  `
+			);
+			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;
 			const value = this.value ?? [];
 
 			const styleOption = (

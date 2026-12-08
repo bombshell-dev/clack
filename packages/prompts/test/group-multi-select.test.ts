@@ -439,6 +439,45 @@ describe.each(['true', 'false'])('groupMultiselect (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('renders multi-line messages correctly', async () => {
+		const result = prompts.groupMultiselect({
+			message: 'foo\nbar\nbaz',
+			input,
+			output,
+			options: {
+				group1: [{ value: 'group1value0' }, { value: 'group1value1' }],
+			},
+		});
+
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('renders multi-line messages without guide', async () => {
+		const result = prompts.groupMultiselect({
+			message: 'foo\nbar\nbaz',
+			input,
+			output,
+			withGuide: false,
+			options: {
+				group1: [{ value: 'group1value0' }, { value: 'group1value1' }],
+			},
+		});
+
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('withGuide: false removes guide', async () => {
 		const result = prompts.groupMultiselect({
 			message: 'foo',

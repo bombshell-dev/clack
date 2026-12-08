@@ -152,6 +152,35 @@ describe.each(['true', 'false'])('password (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('renders multi-line messages correctly', async () => {
+		const result = prompts.password({
+			message: 'foo\nbar\nbaz',
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('renders multi-line messages without guide', async () => {
+		const result = prompts.password({
+			message: 'foo\nbar\nbaz',
+			withGuide: false,
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('withGuide: false removes guide', async () => {
 		const result = prompts.password({
 			message: 'foo',

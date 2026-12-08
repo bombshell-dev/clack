@@ -1,7 +1,14 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL, Validate } from '@clack/core';
-import { PasswordPrompt, settings } from '@clack/core';
-import { type CommonOptions, S_BAR, S_BAR_END, S_PASSWORD_MASK, symbol } from './common.js';
+import { PasswordPrompt, settings, wrapTextWithPrefix } from '@clack/core';
+import {
+	type CommonOptions,
+	S_BAR,
+	S_BAR_END,
+	S_PASSWORD_MASK,
+	symbol,
+	symbolBar,
+} from './common.js';
 
 /**
  * Options for the {@link password} prompt
@@ -55,7 +62,13 @@ export const password = (opts: PasswordOptions) => {
 		output: opts.output,
 		render() {
 			const hasGuide = opts.withGuide ?? settings.withGuide;
-			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${symbol(this.state)}  ${opts.message}\n`;
+			const wrappedMessage = wrapTextWithPrefix(
+				opts.output,
+				opts.message,
+				hasGuide ? `${symbolBar(this.state)}  ` : '',
+				`${symbol(this.state)}  `
+			);
+			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;
 			const userInput = this.userInputWithCursor;
 			const masked = this.masked;
 

@@ -296,6 +296,52 @@ exports[`text (isCI = false) > renders message with options 1`] = `
 ]
 `;
 
+exports[`text (isCI = false) > renders multi-line messages correctly 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  foo
+[36m│[39m  bar
+[36m│[39m  baz
+[36m│[39m  [46m[90m a [39m[49m Option A
+[36m│[39m  [90m[47m[7m b [27m[49m[39m Option B
+[36m└[39m
+",
+  "<cursor.show>",
+  "<cursor.backward count=999><cursor.up count=7>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+[32m│[39m  bar
+[32m│[39m  baz
+[90m│[39m  [2mOption A[22m",
+  "
+",
+]
+`;
+
+exports[`text (isCI = false) > renders multi-line messages without guide 1`] = `
+[
+  "<cursor.hide>",
+  "[36m◆[39m  foo
+bar
+baz
+[46m[90m a [39m[49m Option A
+[90m[47m[7m b [27m[49m[39m Option B
+
+",
+  "<cursor.show>",
+  "<cursor.backward count=999><cursor.up count=6>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+bar
+baz
+[2mOption A[22m",
+  "
+",
+]
+`;
+
 exports[`text (isCI = false) > selects option by keypress 1`] = `
 [
   "<cursor.hide>",
@@ -627,6 +673,52 @@ exports[`text (isCI = true) > renders message with options 1`] = `
   "
 ",
   "<cursor.show>",
+]
+`;
+
+exports[`text (isCI = true) > renders multi-line messages correctly 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  foo
+[36m│[39m  bar
+[36m│[39m  baz
+[36m│[39m  [46m[90m a [39m[49m Option A
+[36m│[39m  [90m[47m[7m b [27m[49m[39m Option B
+[36m└[39m
+",
+  "<cursor.show>",
+  "<cursor.backward count=999><cursor.up count=7>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+[32m│[39m  bar
+[32m│[39m  baz
+[90m│[39m  [2mOption A[22m",
+  "
+",
+]
+`;
+
+exports[`text (isCI = true) > renders multi-line messages without guide 1`] = `
+[
+  "<cursor.hide>",
+  "[36m◆[39m  foo
+bar
+baz
+[46m[90m a [39m[49m Option A
+[90m[47m[7m b [27m[49m[39m Option B
+
+",
+  "<cursor.show>",
+  "<cursor.backward count=999><cursor.up count=6>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+bar
+baz
+[2mOption A[22m",
+  "
+",
 ]
 `;
 
