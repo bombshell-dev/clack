@@ -1,7 +1,7 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL, Validate } from '@clack/core';
 import { settings, TextPrompt, wrapTextWithPrefix } from '@clack/core';
-import { type CommonOptions, S_BAR, S_BAR_END, symbol } from './common.js';
+import { type CommonOptions, S_BAR, S_BAR_END, symbol, symbolBar } from './common.js';
 
 /**
  * Options for the {@link text} prompt
@@ -69,7 +69,7 @@ export const text = (opts: TextOptions) => {
 			const wrappedMessage = wrapTextWithPrefix(
 				opts.output,
 				opts.message,
-				hasGuide ? `${styleText('gray', S_BAR)}  ` : '',
+				hasGuide ? `${symbolBar(this.state)}  ` : '',
 				`${symbol(this.state)}  `
 			);
 			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;

@@ -1,7 +1,7 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL } from '@clack/core';
 import { MultiLinePrompt, settings, wrapTextWithPrefix } from '@clack/core';
-import { S_BAR, S_BAR_END, symbol } from './common.js';
+import { S_BAR, S_BAR_END, symbol, symbolBar } from './common.js';
 import type { TextOptions } from './text.js';
 
 /**
@@ -49,7 +49,7 @@ export const multiline = (opts: MultiLineOptions) => {
 			const wrappedMessage = wrapTextWithPrefix(
 				opts.output,
 				opts.message,
-				hasGuide ? `${styleText('gray', S_BAR)}  ` : '',
+				hasGuide ? `${symbolBar(this.state)}  ` : '',
 				`${symbol(this.state)}  `
 			);
 			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;

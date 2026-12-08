@@ -218,6 +218,37 @@ describe.each(['true', 'false'])('multiline (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('renders multi-line messages correctly', async () => {
+		const result = prompts.multiline({
+			message: 'foo\nbar\nbaz',
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('renders multi-line messages without guide', async () => {
+		const result = prompts.multiline({
+			message: 'foo\nbar\nbaz',
+			withGuide: false,
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('withGuide: false removes guide', async () => {
 		const result = prompts.multiline({
 			message: 'foo',

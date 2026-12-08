@@ -281,6 +281,43 @@ describe.each(['true', 'false'])('text (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('renders multi-line messages correctly', async () => {
+		const result = prompts.selectKey({
+			message: 'foo\nbar\nbaz',
+			options: [
+				{ label: 'Option A', value: 'a' },
+				{ label: 'Option B', value: 'b' },
+			],
+			input,
+			output,
+		});
+
+		input.emit('keypress', 'a', { name: 'a' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('renders multi-line messages without guide', async () => {
+		const result = prompts.selectKey({
+			message: 'foo\nbar\nbaz',
+			options: [
+				{ label: 'Option A', value: 'a' },
+				{ label: 'Option B', value: 'b' },
+			],
+			withGuide: false,
+			input,
+			output,
+		});
+
+		input.emit('keypress', 'a', { name: 'a' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('withGuide: false removes guide', async () => {
 		const result = prompts.selectKey({
 			message: 'foo',

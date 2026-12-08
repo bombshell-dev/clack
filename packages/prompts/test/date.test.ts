@@ -118,6 +118,39 @@ describe.each(['true', 'false'])('date (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('renders multi-line messages correctly', async () => {
+		const result = prompts.date({
+			message: 'foo\nbar\nbaz',
+			locale: 'en-US',
+			initialValue: d('2025-01-15'),
+			input,
+			output,
+		});
+
+		input.emit('keypress', undefined, { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('renders multi-line messages without guide', async () => {
+		const result = prompts.date({
+			message: 'foo\nbar\nbaz',
+			locale: 'en-US',
+			withGuide: false,
+			initialValue: d('2025-01-15'),
+			input,
+			output,
+		});
+
+		input.emit('keypress', undefined, { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('withGuide: false removes guide', async () => {
 		const result = prompts.date({
 			message: 'Pick a date',

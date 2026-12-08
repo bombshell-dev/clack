@@ -8,6 +8,7 @@ import {
 	S_RADIO_ACTIVE,
 	S_RADIO_INACTIVE,
 	symbol,
+	symbolBar,
 } from './common.js';
 
 /**
@@ -72,7 +73,7 @@ export const confirm = (opts: ConfirmOptions) => {
 		render() {
 			const hasGuide = opts.withGuide ?? settings.withGuide;
 			const titlePrefix = `${symbol(this.state)}  `;
-			const titlePrefixBar = hasGuide ? `${styleText('gray', S_BAR)}  ` : '';
+			const titlePrefixBar = hasGuide ? `${symbolBar(this.state)}  ` : '';
 			const messageLines = wrapTextWithPrefix(
 				opts.output,
 				opts.message,

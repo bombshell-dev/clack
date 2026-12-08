@@ -161,8 +161,8 @@ exports[`confirm (isCI = false) > renders multi-line messages correctly 1`] = `
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[90m│[39m  bar
-[90m│[39m  baz
+[36m│[39m  bar
+[36m│[39m  baz
 [36m│[39m  [32m●[39m Yes [2m/[22m [2m○[22m [2mNo[22m
 [36m└[39m
 ",
@@ -170,8 +170,8 @@ exports[`confirm (isCI = false) > renders multi-line messages correctly 1`] = `
   "<cursor.down count=1>",
   "<erase.down>",
   "[32m◇[39m  foo
-[90m│[39m  bar
-[90m│[39m  baz
+[32m│[39m  bar
+[32m│[39m  baz
 [90m│[39m  [2mYes[22m",
   "
 ",
@@ -401,8 +401,8 @@ exports[`confirm (isCI = true) > renders multi-line messages correctly 1`] = `
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[90m│[39m  bar
-[90m│[39m  baz
+[36m│[39m  bar
+[36m│[39m  baz
 [36m│[39m  [32m●[39m Yes [2m/[22m [2m○[22m [2mNo[22m
 [36m└[39m
 ",
@@ -410,8 +410,8 @@ exports[`confirm (isCI = true) > renders multi-line messages correctly 1`] = `
   "<cursor.down count=1>",
   "<erase.down>",
   "[32m◇[39m  foo
-[90m│[39m  bar
-[90m│[39m  baz
+[32m│[39m  bar
+[32m│[39m  baz
 [90m│[39m  [2mYes[22m",
   "
 ",

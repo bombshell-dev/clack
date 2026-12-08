@@ -1,7 +1,7 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL, DateFormat, State, Validate } from '@clack/core';
 import { DatePrompt, runValidation, settings, wrapTextWithPrefix } from '@clack/core';
-import { type CommonOptions, S_BAR, S_BAR_END, symbol } from './common.js';
+import { type CommonOptions, S_BAR, S_BAR_END, symbol, symbolBar } from './common.js';
 
 export type { DateFormat };
 
@@ -100,7 +100,7 @@ export const date = (opts: DateOptions) => {
 			const wrappedMessage = wrapTextWithPrefix(
 				opts.output,
 				opts.message,
-				hasGuide ? `${styleText('gray', S_BAR)}  ` : '',
+				hasGuide ? `${symbolBar(this.state)}  ` : '',
 				`${symbol(this.state)}  `
 			);
 			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;

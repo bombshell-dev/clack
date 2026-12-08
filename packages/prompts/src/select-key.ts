@@ -1,7 +1,7 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL } from '@clack/core';
 import { SelectKeyPrompt, settings, wrapTextWithPrefix } from '@clack/core';
-import { type CommonOptions, S_BAR, S_BAR_END, symbol } from './common.js';
+import { type CommonOptions, S_BAR, S_BAR_END, symbol, symbolBar } from './common.js';
 import type { Option } from './select.js';
 
 export interface SelectKeyOptions<Value extends string> extends CommonOptions {
@@ -53,7 +53,7 @@ export const selectKey = <Value extends string>(opts: SelectKeyOptions<Value>) =
 			const wrappedMessage = wrapTextWithPrefix(
 				opts.output,
 				opts.message,
-				hasGuide ? `${styleText('gray', S_BAR)}  ` : '',
+				hasGuide ? `${symbolBar(this.state)}  ` : '',
 				`${symbol(this.state)}  `
 			);
 			const title = `${hasGuide ? `${styleText('gray', S_BAR)}\n` : ''}${wrappedMessage}\n`;
