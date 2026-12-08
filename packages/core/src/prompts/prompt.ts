@@ -12,6 +12,7 @@ import {
 	getRows,
 	isAccessible,
 	isActionKey,
+	reflowedRows,
 	setRawMode,
 	settings,
 } from '../utils/index.js';
@@ -49,6 +50,7 @@ export default class Prompt<TValue> {
 	private _render: (context: Omit<Prompt<TValue>, 'prompt'>) => string | undefined;
 	private _track = false;
 	private _prevFrame = '';
+	private _prevColumns = 0;
 	private _subscribers = new Map<string, { cb: (...args: any) => any; once?: boolean }[]>();
 	protected _cursor = 0;
 
@@ -326,15 +328,11 @@ export default class Prompt<TValue> {
 		this.unsubscribe();
 	}
 
-	private restoreCursor() {
-		const lines =
-			wrapAnsi(this._prevFrame, getColumns(this.output), { hard: true, trim: false }).split('\n')
-				.length - 1;
-		this.output.write(cursor.move(-999, lines * -1));
-	}
-
 	private render() {
-		const frame = wrapAnsi(this._render(this) ?? '', getColumns(this.output), {
+		const columns = getColumns(this.output);
+		const previousColumns = this._prevColumns;
+		this._prevColumns = columns;
+		const frame = wrapAnsi(this._render(this) ?? '', columns, {
 			hard: true,
 			trim: false,
 		});
@@ -343,10 +341,11 @@ export default class Prompt<TValue> {
 		if (this.state === 'initial') {
 			this.output.write(cursor.hide);
 		} else {
-			const diff = diffLines(this._prevFrame, frame);
+			const reflowed = reflowedRows(this._prevFrame, columns, previousColumns);
+			const diff = reflowed === 0 ? diffLines(this._prevFrame, frame) : undefined;
 			const rows = getRows(this.output);
-			this.restoreCursor();
 			if (diff) {
+				this.output.write(cursor.move(-999, 1 - diff.numLinesBefore));
 				const diffOffsetAfter = Math.max(0, diff.numLinesAfter - rows);
 				const diffOffsetBefore = Math.max(0, diff.numLinesBefore - rows);
 				let diffLine = diff.lines.find((line) => line >= diffOffsetAfter);
@@ -384,7 +383,8 @@ export default class Prompt<TValue> {
 				}
 			}
 
-			this.output.write(erase.down());
+			// Clearing the entire viewport can push its old contents into tmux history.
+			this.output.write(erase.lines(Math.min(rows, reflowed)));
 		}
 
 		this.output.write(frame);
