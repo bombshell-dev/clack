@@ -26,9 +26,11 @@ export default class MultiSelectPrompt<T extends OptionLike> extends Prompt<T['v
 	}
 
 	private toggleAll() {
-		const enabledOptions = this._enabledOptions;
-		const allSelected = this.value !== undefined && this.value.length === enabledOptions.length;
-		this.value = allSelected ? [] : enabledOptions.map((v) => v.value);
+		const enabledValues = this._enabledOptions.map((v) => v.value);
+		const value = this.value ?? [];
+		const others = value.filter((v) => !enabledValues.includes(v));
+		const allSelected = enabledValues.every((v) => value.includes(v));
+		this.value = allSelected ? others : [...others, ...enabledValues];
 	}
 
 	private toggleInvert() {
@@ -36,8 +38,10 @@ export default class MultiSelectPrompt<T extends OptionLike> extends Prompt<T['v
 		if (!value) {
 			return;
 		}
-		const notSelected = this._enabledOptions.filter((v) => !value.includes(v.value));
-		this.value = notSelected.map((v) => v.value);
+		const enabledValues = this._enabledOptions.map((v) => v.value);
+		const others = value.filter((v) => !enabledValues.includes(v));
+		const notSelected = enabledValues.filter((v) => !value.includes(v));
+		this.value = [...others, ...notSelected];
 	}
 
 	private toggleValue() {

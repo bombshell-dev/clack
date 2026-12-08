@@ -215,6 +215,23 @@ describe('MultiSelectPrompt', () => {
 			input.emit('keypress', 'a', { name: 'a' });
 			expect(instance.value).toEqual([]);
 		});
+
+		test('keeps selected disabled options', () => {
+			const instance = new MultiSelectPrompt({
+				input,
+				output,
+				render: () => 'foo',
+				options: [{ value: 'foo' }, { value: 'bar', disabled: true }, { value: 'baz' }],
+				initialValues: ['bar'],
+			});
+			instance.prompt();
+
+			input.emit('keypress', 'a', { name: 'a' });
+			expect(instance.value).toEqual(['bar', 'foo', 'baz']);
+
+			input.emit('keypress', 'a', { name: 'a' });
+			expect(instance.value).toEqual(['bar']);
+		});
 	});
 
 	describe('toggleInvert', () => {
@@ -235,6 +252,20 @@ describe('MultiSelectPrompt', () => {
 
 			input.emit('keypress', 'i', { name: 'i' });
 			expect(instance.value).toEqual(['qux']);
+		});
+
+		test('keeps selected disabled options', () => {
+			const instance = new MultiSelectPrompt({
+				input,
+				output,
+				render: () => 'foo',
+				options: [{ value: 'foo' }, { value: 'bar', disabled: true }, { value: 'baz' }],
+				initialValues: ['foo', 'bar'],
+			});
+			instance.prompt();
+
+			input.emit('keypress', 'i', { name: 'i' });
+			expect(instance.value).toEqual(['bar', 'baz']);
 		});
 	});
 });
