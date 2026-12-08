@@ -1,5 +1,21 @@
 # @clack/prompts
 
+## 1.9.1
+
+### Patch Changes
+
+- [#643](https://github.com/bombshell-dev/clack/pull/643) [`7883b4c`](https://github.com/bombshell-dev/clack/commit/7883b4c5c6efc0e4ce9e748c63a7ec5553ee0f34) Thanks [@IG-ABHINAV](https://github.com/IG-ABHINAV)! - `cancel()` called without a message now shows `settings.messages.cancel`, so a message set with `updateSettings({ messages: { cancel } })` is displayed.
+
+- [#635](https://github.com/bombshell-dev/clack/pull/635) [`c8d14b1`](https://github.com/bombshell-dev/clack/commit/c8d14b15a4da2d48082651655d2af446eb4ef8b8) Thanks [@kyungseopk1m](https://github.com/kyungseopk1m)! - Restore the `formatInstructionFooter(instructions, hasGuide)` signature from 1.8. The `output` stream added in 1.9.0 is now an optional third argument instead of the first, so existing two-argument calls work again.
+
+- [#653](https://github.com/bombshell-dev/clack/pull/653) [`9ab99de`](https://github.com/bombshell-dev/clack/commit/9ab99dec7fd9093203e8316dbd39e382420e7ec4) Thanks [@clean99](https://github.com/clean99)! - `multiselect` now draws the selected checkbox for a disabled option that is listed in `initialValues`, so a locked, pre-selected option no longer looks unselected.
+
+- [#657](https://github.com/bombshell-dev/clack/pull/657) [`cd67838`](https://github.com/bombshell-dev/clack/commit/cd678389c7a2b14c14e4b1fd609e6dcf3e01bb28) Thanks [@clean99](https://github.com/clean99)! - Keep the guide on wrapped message lines in `text`, `password`, `date`, `multiline`, `selectKey`, and `groupMultiselect` prompts, and color it to match the prompt state (including in `confirm`).
+
+- [#645](https://github.com/bombshell-dev/clack/pull/645) [`de5c537`](https://github.com/bombshell-dev/clack/commit/de5c537cb5231f17c49f9b771245c0bb9edd5cf6) Thanks [@utsxvrai](https://github.com/utsxvrai)! - Fix `spinner` (and `progress`) leaving stale lines behind when the terminal is resized, or when the spinner frame wraps, by measuring the last rendered frame at the current terminal width before clearing it.
+- Updated dependencies [[`5f27460`](https://github.com/bombshell-dev/clack/commit/5f274603f0a4c15633d46b1060eb1d4eb69609f2), [`e763a5f`](https://github.com/bombshell-dev/clack/commit/e763a5fd44b4faa01faec12f38bcc4304f31919a), [`cc90579`](https://github.com/bombshell-dev/clack/commit/cc905794b50e12d7f74fb4493fbe4d8f43d61ab5), [`7b34842`](https://github.com/bombshell-dev/clack/commit/7b348428438e0d7dcc74fad566d844407c05c6fb), [`8f21c2d`](https://github.com/bombshell-dev/clack/commit/8f21c2d31227ecdd57bf035ae025bdab485068c4), [`aa69814`](https://github.com/bombshell-dev/clack/commit/aa69814f545377e51aa0cf62ab5826cc33bcd3fc), [`549f7df`](https://github.com/bombshell-dev/clack/commit/549f7df14f74dd55a24a1fd5c00ead12ff102061)]:
+  - @clack/core@1.6.1
+
 ## 1.9.0
 
 ### Minor Changes
