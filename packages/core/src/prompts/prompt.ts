@@ -288,7 +288,7 @@ export default class Prompt<TValue> {
 						problem = problemResult;
 					}
 				} catch (err) {
-					problem = err instanceof Error ? err : String(err);
+					problem = err instanceof Error ? err : String(err) || 'Validation failed';
 				}
 				if (problem) {
 					this.error = problem instanceof Error ? problem.message : problem;
