@@ -15,6 +15,13 @@ export interface MultiLineOptions extends TextOptions {
 	 * @default false
 	 */
 	showSubmit?: boolean;
+	/**
+	 * When enabled, a single `Enter` submits the input.
+	 * Use `Alt+Enter` or `Ctrl+J` to insert a new line.
+	 *
+	 * @default false
+	 */
+	submitOnEnter?: boolean;
 }
 
 /**
@@ -41,6 +48,7 @@ export const multiline = (opts: MultiLineOptions) => {
 		defaultValue: opts.defaultValue,
 		initialValue: opts.initialValue,
 		showSubmit: opts.showSubmit,
+		submitOnEnter: opts.submitOnEnter,
 		output: opts.output,
 		signal: opts.signal,
 		input: opts.input,
