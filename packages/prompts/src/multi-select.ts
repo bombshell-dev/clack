@@ -1,6 +1,6 @@
 import { styleText } from 'node:util';
-import type { CANCEL_SYMBOL } from '@clack/core';
-import { MultiSelectPrompt, settings, wrapTextWithPrefix } from '@clack/core';
+import type { CANCEL_SYMBOL, Validate } from '@clack/core';
+import { MultiSelectPrompt, runValidation, settings, wrapTextWithPrefix } from '@clack/core';
 import {
 	type CommonOptions,
 	formatInstructionFooter,
@@ -33,6 +33,12 @@ export interface MultiSelectOptions<Value> extends CommonOptions {
 	 * @default true
 	 */
 	showInstructions?: boolean;
+	/**
+	 * A function or a [Standard Schema](https://github.com/standard-schema/standard-schema)
+	 * that validates user input. If a custom function is given, you should return a `string` or `Error`
+	 * to show as a validation error, or `undefined` to accept the result.
+	 */
+	validate?: Validate<Value[]>;
 }
 const computeLabel = (label: string, format: (text: string) => string) => {
 	return label
@@ -86,6 +92,7 @@ export const multiselect = <Value>(opts: MultiSelectOptions<Value>) => {
 	};
 	const required = opts.required ?? true;
 	const showInstructions = opts.showInstructions ?? true;
+	const validate = opts.validate;
 
 	return new MultiSelectPrompt({
 		options: opts.options,
@@ -107,6 +114,10 @@ export const multiselect = <Value>(opts: MultiSelectOptions<Value>) => {
 						)} to submit`
 					)
 				)}`;
+			if (validate) {
+				return runValidation(validate, selected);
+			}
+			return undefined;
 		},
 		render() {
 			const hasGuide = opts.withGuide ?? settings.withGuide;
@@ -161,6 +172,21 @@ export const multiselect = <Value>(opts: MultiSelectOptions<Value>) => {
 						hasGuide ? `${styleText('gray', S_BAR)}  ` : ''
 					);
 					return `${title}${wrappedLabel}${hasGuide ? `\n${styleText('gray', S_BAR)}` : ''}`;
+				}
+				case 'validating': {
+					const prefix = hasGuide ? `${styleText('cyan', S_BAR)}  ` : '';
+					const footer = `${hasGuide ? `${styleText('cyan', S_BAR_END)}  ` : ''}${styleText('dim', 'Validating...')}`;
+					const titleLineCount = title.split('\n').length;
+					const footerLineCount = 2; // footer + trailing newline
+					return `${title}${prefix}${limitOptions({
+						output: opts.output,
+						options: this.options,
+						cursor: this.cursor,
+						maxItems: opts.maxItems,
+						columnPadding: prefix.length,
+						rowPadding: titleLineCount + footerLineCount,
+						style: styleOption,
+					}).join(`\n${prefix}`)}\n${footer}\n`;
 				}
 				case 'error': {
 					const prefix = hasGuide ? `${styleText('yellow', S_BAR)}  ` : '';

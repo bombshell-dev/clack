@@ -67,6 +67,8 @@ export const symbolBar = (state: State) => {
 			return styleText('yellow', S_BAR);
 		case 'submit':
 			return styleText('green', S_BAR);
+		case 'validating':
+			return styleText('dim', S_BAR);
 	}
 };
 
