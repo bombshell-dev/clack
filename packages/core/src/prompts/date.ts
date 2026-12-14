@@ -358,7 +358,7 @@ export default class DatePrompt extends Prompt<Date> {
 			if (pos === 0 && display === '__' && (segment.type === 'month' || segment.type === 'day')) {
 				const digit = Number.parseInt(char, 10);
 				newVal = `0${char}`;
-				shouldStaySelected = digit <= (segment.type === 'month' ? 1 : 2);
+				shouldStaySelected = digit <= (segment.type === 'month' ? 1 : 3);
 			}
 			if (segment.type === 'year') {
 				const digits = display.replace(/_/g, '');

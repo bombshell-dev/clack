@@ -308,6 +308,59 @@ describe('DatePrompt', () => {
 		expect(instance.inlineError).to.equal('');
 	});
 
+	test('accepts day 31 via pending tens digit', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'YMD',
+		});
+		instance.prompt();
+		for (const c of '2024123') {
+			input.emit('keypress', c, { name: undefined, sequence: c });
+		}
+		// Day '3' → '03' with pending (3 <= 3)
+		expect(instance.userInput).to.equal('2024/12/03');
+		expect(instance.segmentCursor).to.deep.equal({ segmentIndex: 2, positionInSegment: 0 });
+		input.emit('keypress', '1', { name: undefined, sequence: '1' });
+		expect(instance.userInput).to.equal('2024/12/31');
+		expect(instance.value?.toISOString().slice(0, 10)).to.equal('2024-12-31');
+	});
+
+	test('accepts day 31 as first segment in DMY format', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'DMY',
+		});
+		instance.prompt();
+		for (const c of '31122024') {
+			input.emit('keypress', c, { name: undefined, sequence: c });
+		}
+		expect(instance.userInput).to.equal('31/12/2024');
+		expect(instance.value?.toISOString().slice(0, 10)).to.equal('2024-12-31');
+	});
+
+	test('rejects day above 31 via pending tens digit', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'YMD',
+		});
+		instance.prompt();
+		// Navigate to day
+		input.emit('keypress', undefined, { name: 'right' });
+		input.emit('keypress', undefined, { name: 'right' });
+		// Type '3' → '03' with pending (3 <= 3)
+		input.emit('keypress', '3', { name: undefined, sequence: '3' });
+		// Type '2' → tries '32' which is > 31 → inline error
+		input.emit('keypress', '2', { name: undefined, sequence: '2' });
+		expect(instance.inlineError).to.equal('There are only 31 days in any month');
+		expect(instance.segmentValues.day).to.equal('03');
+	});
+
 	describe('segmentValues and segmentCursor', () => {
 		test('segmentValues reflects current input', () => {
 			const instance = new DatePrompt({
