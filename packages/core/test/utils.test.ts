@@ -5,6 +5,27 @@ import { block } from '../src/utils/index.js';
 import { MockReadable } from './mock-readable.js';
 import { MockWritable } from './mock-writable.js';
 
+type MockTTYReadStream = MockReadable & {
+	isTTY: boolean;
+	isRaw: boolean;
+	rawModeChanges: { mode: boolean; flowing: boolean | null }[];
+};
+
+vi.mock('node:tty', async (importOriginal) => {
+	const { MockReadable } = await import('./mock-readable.js');
+	class ReadStream extends MockReadable {
+		isTTY = true;
+		isRaw = false;
+		rawModeChanges: { mode: boolean; flowing: boolean | null }[] = [];
+		setRawMode(mode: boolean) {
+			this.rawModeChanges.push({ mode, flowing: this.readableFlowing });
+			this.isRaw = mode;
+			return this;
+		}
+	}
+	return { ...(await importOriginal<typeof import('node:tty')>()), ReadStream };
+});
+
 describe('utils', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
@@ -84,6 +105,55 @@ describe('utils', () => {
 			input.emit('keypress', eventData, event);
 			callback();
 			expect(output.buffer).to.deep.equal([cursor.hide, cursor.show]);
+		});
+	});
+
+	describe('block raw mode', () => {
+		const platform = process.platform;
+
+		afterEach(() => {
+			Object.defineProperty(process, 'platform', { value: platform });
+		});
+
+		const setup = async (value: NodeJS.Platform) => {
+			Object.defineProperty(process, 'platform', { value });
+			vi.resetModules();
+			const { block } = await import('../src/utils/index.js');
+			const { ReadStream } = await import('node:tty');
+			const input = new (ReadStream as unknown as new () => MockTTYReadStream)();
+			return { block, input, output: new MockWritable() };
+		};
+		const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
+
+		test('restores raw mode on dispose', async () => {
+			const { block, input, output } = await setup('linux');
+			const callback = block({ input, output });
+			expect(input.isRaw).toBe(true);
+			callback();
+			expect(input.isRaw).toBe(false);
+		});
+
+		test('restores raw mode on windows once input has stopped flowing', async () => {
+			const { block, input, output } = await setup('win32');
+			const callback = block({ input, output });
+			expect(input.isRaw).toBe(true);
+			callback();
+			await nextTurn();
+			expect(input.isRaw).toBe(false);
+			expect(input.rawModeChanges.filter(({ mode }) => !mode)).toEqual([
+				{ mode: false, flowing: false },
+			]);
+		});
+
+		test('keeps raw mode on windows when the next prompt takes over input', async () => {
+			const { block, input, output } = await setup('win32');
+			block({ input, output })();
+			const callback = block({ input, output });
+			await nextTurn();
+			expect(input.isRaw).toBe(true);
+			callback();
+			await nextTurn();
+			expect(input.isRaw).toBe(false);
 		});
 	});
 });
