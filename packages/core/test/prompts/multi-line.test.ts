@@ -576,4 +576,79 @@ describe('MultiLinePrompt', () => {
 			await resultPromise;
 		});
 	});
+
+	describe('submitOnEnter', () => {
+		test('submits on a single return', async () => {
+			const instance = new MultiLinePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				submitOnEnter: true,
+			});
+			const resultPromise = instance.prompt();
+			input.emit('keypress', 'x', { name: 'x' });
+			input.emit('keypress', '', { name: 'return' });
+			expect(await resultPromise).to.equal('x');
+		});
+
+		test('meta+return inserts a new line', async () => {
+			const instance = new MultiLinePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				submitOnEnter: true,
+			});
+			const resultPromise = instance.prompt();
+			input.emit('keypress', 'x', { name: 'x' });
+			input.emit('keypress', undefined, { name: 'return', meta: true });
+			input.emit('keypress', 'y', { name: 'y' });
+			input.emit('keypress', '', { name: 'return' });
+			expect(await resultPromise).to.equal('x\ny');
+		});
+
+		test('ctrl+j inserts a new line', async () => {
+			const instance = new MultiLinePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				submitOnEnter: true,
+			});
+			const resultPromise = instance.prompt();
+			input.emit('keypress', 'x', { name: 'x' });
+			input.emit('keypress', '\n', { name: 'enter' });
+			input.emit('keypress', 'y', { name: 'y' });
+			input.emit('keypress', '', { name: 'return' });
+			expect(await resultPromise).to.equal('x\ny');
+		});
+
+		test('meta+return inserts a new line at the cursor', async () => {
+			const instance = new MultiLinePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				submitOnEnter: true,
+			});
+			const resultPromise = instance.prompt();
+			input.emit('keypress', 'x', { name: 'x' });
+			input.emit('keypress', 'y', { name: 'y' });
+			input.emit('keypress', '', { name: 'left' });
+			input.emit('keypress', undefined, { name: 'return', meta: true });
+			input.emit('keypress', '', { name: 'return' });
+			expect(await resultPromise).to.equal('x\ny');
+		});
+
+		test('submits on return even when showSubmit is enabled', async () => {
+			const instance = new MultiLinePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				submitOnEnter: true,
+				showSubmit: true,
+			});
+			const resultPromise = instance.prompt();
+			input.emit('keypress', 'x', { name: 'x' });
+			input.emit('keypress', '', { name: 'return' });
+			expect(await resultPromise).to.equal('x');
+		});
+	});
 });
