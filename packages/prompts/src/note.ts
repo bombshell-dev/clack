@@ -17,6 +17,7 @@ import {
 
 type FormatFn = (line: string) => string;
 export interface NoteOptions extends CommonOptions {
+	/** Format each message line. Width measurement may call this function more than once. */
 	format?: FormatFn;
 }
 
@@ -34,6 +35,19 @@ const wrapWithFormat = (message: string, width: number, format: FormatFn): strin
 	return wrapAnsi(message, wrapWidth, opts);
 };
 
+/**
+ * Write a boxed note to the terminal. The message wraps to the output width.
+ *
+ * @param message - Text inside the box. Use newlines to separate lines.
+ * @param title - Optional text in the top border.
+ * @param opts - Set `output` to use a different writable, `withGuide` to control
+ * the guide line, or `format` to style the message lines.
+ *
+ * @example
+ * ```ts
+ * note('All files checked.\nNo changes needed.', 'Summary');
+ * ```
+ */
 export const note = (message = '', title = '', opts?: NoteOptions) => {
 	const output: Writable = opts?.output ?? process.stdout;
 	const hasGuide = opts?.withGuide ?? settings.withGuide;

@@ -9,7 +9,20 @@ const prefix = `${styleText('gray', S_BAR)}  `;
 //
 // If we want to support `output` being passed in, we will need to use
 // a condition like `if (output insance Writable)` to check if it has columns
+/**
+ * Write log messages as text chunks arrive. Unlike `log`, these methods take
+ * a synchronous or asynchronous iterable of strings.
+ *
+ * Streaming uses `process.stdout` and its terminal width. Await a method before
+ * writing the next message if the output must stay in order.
+ *
+ * @example
+ * ```ts
+ * await stream.info(['Checking files… ', 'done.']);
+ * ```
+ */
 export const stream = {
+	/** Write chunks with an optional `symbol` at the start of the message. */
 	message: async (
 		iterable: Iterable<string> | AsyncIterable<string>,
 		{ symbol = styleText('gray', S_BAR) }: LogMessageOptions = {}
@@ -32,22 +45,27 @@ export const stream = {
 		}
 		process.stdout.write('\n');
 	},
+	/** Stream a message with the informational symbol. */
 	info: (iterable: Iterable<string> | AsyncIterable<string>) => {
 		return stream.message(iterable, { symbol: styleText('blue', S_INFO) });
 	},
+	/** Stream a message with the success symbol. */
 	success: (iterable: Iterable<string> | AsyncIterable<string>) => {
 		return stream.message(iterable, { symbol: styleText('green', S_SUCCESS) });
 	},
+	/** Stream a message with the step symbol. */
 	step: (iterable: Iterable<string> | AsyncIterable<string>) => {
 		return stream.message(iterable, { symbol: styleText('green', S_STEP_SUBMIT) });
 	},
+	/** Stream a message with the warning symbol. */
 	warn: (iterable: Iterable<string> | AsyncIterable<string>) => {
 		return stream.message(iterable, { symbol: styleText('yellow', S_WARN) });
 	},
-	/** alias for `log.warn()`. */
+	/** Alias for `stream.warn()`. */
 	warning: (iterable: Iterable<string> | AsyncIterable<string>) => {
 		return stream.warn(iterable);
 	},
+	/** Stream a message with the error symbol. */
 	error: (iterable: Iterable<string> | AsyncIterable<string>) => {
 		return stream.message(iterable, { symbol: styleText('red', S_ERROR) });
 	},
