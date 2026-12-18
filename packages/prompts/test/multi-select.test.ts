@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import {
 	afterAll,
 	afterEach,
@@ -9,6 +10,7 @@ import {
 	test,
 	vi,
 } from 'vitest';
+import { S_CHECKBOX_ACTIVE, S_CHECKBOX_INACTIVE } from '../src/common.js';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
 
@@ -383,6 +385,54 @@ describe.each(['true', 'false'])('multiselect (isCI = %s)', (isCI) => {
 
 		expect(value).toEqual(['opt0']);
 		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('wraps options using the display width of the guide', async () => {
+		output.columns = 24;
+
+		const result = prompts.multiselect({
+			message: 'foo',
+			options: [
+				{ value: 'opt0', label: 'a'.repeat(19) },
+				{ value: 'opt1', label: 'b'.repeat(20) },
+			],
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'escape' });
+
+		await result;
+
+		const frame = stripVTControlCharacters(output.buffer[1] ?? '');
+		expect(frame).toContain(`│  ${S_CHECKBOX_ACTIVE} ${'a'.repeat(19)}\n`);
+		expect(frame).toContain(`│  ${S_CHECKBOX_INACTIVE} \n│  ${'b'.repeat(20)}\n`);
+	});
+
+	test('wraps options using the display width of the guide in the error state', async () => {
+		output.columns = 24;
+
+		const result = prompts.multiselect({
+			message: 'foo',
+			options: [
+				{ value: 'opt0', label: 'a'.repeat(19) },
+				{ value: 'opt1', label: 'b'.repeat(20) },
+			],
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		const errorFrame = output.buffer
+			.map((chunk) => stripVTControlCharacters(chunk))
+			.find((chunk) => chunk.includes('Please select at'));
+		expect(errorFrame).toContain(`│  ${S_CHECKBOX_ACTIVE} ${'a'.repeat(19)}\n`);
+		expect(errorFrame).toContain(`│  ${S_CHECKBOX_INACTIVE} \n│  ${'b'.repeat(20)}\n`);
 	});
 
 	test('wraps cancelled state with long options', async () => {

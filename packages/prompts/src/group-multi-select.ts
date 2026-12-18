@@ -1,6 +1,7 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL } from '@clack/core';
 import { GroupMultiSelectPrompt, settings, wrapTextWithPrefix } from '@clack/core';
+import stringWidth from 'fast-string-width';
 import {
 	type CommonOptions,
 	formatInstructionFooter,
@@ -294,7 +295,7 @@ export const groupMultiselect = <Value>(opts: GroupMultiSelectOptions<Value>) =>
 						options: this.options,
 						cursor: this.cursor,
 						maxItems: opts.maxItems,
-						columnPadding: guidePrefix.length,
+						columnPadding: stringWidth(guidePrefix),
 						rowPadding: titleLineCount + footerLineCount,
 						style: styleOption,
 					}).join(`\n${guidePrefix}`);
@@ -315,7 +316,7 @@ export const groupMultiselect = <Value>(opts: GroupMultiSelectOptions<Value>) =>
 						options: this.options,
 						cursor: this.cursor,
 						maxItems: opts.maxItems,
-						columnPadding: guidePrefix.length,
+						columnPadding: stringWidth(guidePrefix),
 						rowPadding: titleLineCount + footerLineCount,
 						style: styleOption,
 					}).join(`\n${guidePrefix}`);

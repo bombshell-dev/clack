@@ -548,16 +548,15 @@ exports[`select (isCI = false) > wraps long cancelled message 1`] = `
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [32m●[39m foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo
+[36m│[39m  [32m●[39m foo foo foo foo foo foo foo foo foo
+[36m│[39m   foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo
 [36m│[39m  [2m○[22m [2mOption 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=10>",
+  "<cursor.backward count=999><cursor.up count=9>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[31m■[39m  foo
@@ -602,16 +601,15 @@ exports[`select (isCI = false) > wraps long results 1`] = `
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [32m●[39m foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo
+[36m│[39m  [32m●[39m foo foo foo foo foo foo foo foo foo
+[36m│[39m   foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo
 [36m│[39m  [2m○[22m [2mOption 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=10>",
+  "<cursor.backward count=999><cursor.up count=9>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[32m◇[39m  foo
@@ -1173,16 +1171,15 @@ exports[`select (isCI = true) > wraps long cancelled message 1`] = `
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [32m●[39m foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo
+[36m│[39m  [32m●[39m foo foo foo foo foo foo foo foo foo
+[36m│[39m   foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo
 [36m│[39m  [2m○[22m [2mOption 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=10>",
+  "<cursor.backward count=999><cursor.up count=9>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[31m■[39m  foo
@@ -1227,16 +1224,15 @@ exports[`select (isCI = true) > wraps long results 1`] = `
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [32m●[39m foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo foo foo 
-[36m│[39m  foo foo foo foo foo foo foo
-[36m│[39m   foo foo foo foo
+[36m│[39m  [32m●[39m foo foo foo foo foo foo foo foo foo
+[36m│[39m   foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo foo foo foo foo foo foo\x20
+[36m│[39m  foo foo foo
 [36m│[39m  [2m○[22m [2mOption 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=10>",
+  "<cursor.backward count=999><cursor.up count=9>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[32m◇[39m  foo
