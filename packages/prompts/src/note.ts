@@ -40,8 +40,7 @@ const wrapWithFormat = (message: string, width: number, format: FormatFn): strin
  *
  * @param message - Text inside the box. Use newlines to separate lines.
  * @param title - Optional text in the top border.
- * @param opts - Set `output` to use a different writable, `withGuide` to control
- * the guide line, or `format` to style the message lines.
+ * @param opts - Set the options.
  *
  * @example
  * ```ts
