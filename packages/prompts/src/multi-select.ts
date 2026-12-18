@@ -1,6 +1,7 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL } from '@clack/core';
 import { MultiSelectPrompt, settings, wrapTextWithPrefix } from '@clack/core';
+import stringWidth from 'fast-string-width';
 import {
 	type CommonOptions,
 	formatInstructionFooter,
@@ -180,7 +181,7 @@ export const multiselect = <Value>(opts: MultiSelectOptions<Value>) => {
 						options: this.options,
 						cursor: this.cursor,
 						maxItems: opts.maxItems,
-						columnPadding: prefix.length,
+						columnPadding: stringWidth(prefix),
 						rowPadding: titleLineCount + footerLineCount,
 						style: styleOption,
 					}).join(`\n${prefix}`)}\n${footer}\n`;
@@ -200,7 +201,7 @@ export const multiselect = <Value>(opts: MultiSelectOptions<Value>) => {
 						options: this.options,
 						cursor: this.cursor,
 						maxItems: opts.maxItems,
-						columnPadding: prefix.length,
+						columnPadding: stringWidth(prefix),
 						rowPadding: titleLineCount + footerLineCount,
 						style: styleOption,
 					}).join(`\n${prefix}`)}\n${footerText}\n`;

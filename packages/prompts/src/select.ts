@@ -1,6 +1,7 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL } from '@clack/core';
 import { SelectPrompt, settings, wrapTextWithPrefix } from '@clack/core';
+import stringWidth from 'fast-string-width';
 import {
 	type CommonOptions,
 	formatInstructionFooter,
@@ -175,7 +176,7 @@ export const select = <Value>(opts: SelectOptions<Value>) => {
 						cursor: this.cursor,
 						options: this.options,
 						maxItems: opts.maxItems,
-						columnPadding: prefix.length,
+						columnPadding: stringWidth(prefix),
 						rowPadding: titleLineCount + footerLineCount,
 						style: (item, active) =>
 							opt(item, item.disabled ? 'disabled' : active ? 'active' : 'inactive'),

@@ -894,24 +894,22 @@ exports[`multiselect (isCI = false) > wraps cancelled state with long options 1`
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [36m◻[39m Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0
-[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1[22m
+[36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
+[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m  Option 0 Option 0
+[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
+[36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
+[36m│[39m  [2mOption 1 Option 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mSpace:[22m select • 
 [36m│[39m  [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=2>",
   "<erase.line><cursor.left count=1>",
-  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option ",
-  "<cursor.down count=11>",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option 0 Option 0",
+  "<cursor.down count=9>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[31m■[39m  foo
@@ -961,24 +959,22 @@ exports[`multiselect (isCI = false) > wraps success state with long options 1`] 
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [36m◻[39m Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0
-[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1[22m
+[36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
+[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m  Option 0 Option 0
+[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
+[36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
+[36m│[39m  [2mOption 1 Option 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mSpace:[22m select • 
 [36m│[39m  [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=2>",
   "<erase.line><cursor.left count=1>",
-  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option ",
-  "<cursor.down count=11>",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option 0 Option 0",
+  "<cursor.down count=9>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[32m◇[39m  foo
@@ -1885,24 +1881,22 @@ exports[`multiselect (isCI = true) > wraps cancelled state with long options 1`]
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [36m◻[39m Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0
-[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1[22m
+[36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
+[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m  Option 0 Option 0
+[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
+[36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
+[36m│[39m  [2mOption 1 Option 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mSpace:[22m select • 
 [36m│[39m  [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=2>",
   "<erase.line><cursor.left count=1>",
-  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option ",
-  "<cursor.down count=11>",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option 0 Option 0",
+  "<cursor.down count=9>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[31m■[39m  foo
@@ -1952,24 +1946,22 @@ exports[`multiselect (isCI = true) > wraps success state with long options 1`] =
   "<cursor.hide>",
   "[90m│[39m
 [36m◆[39m  foo
-[36m│[39m  [36m◻[39m Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0 Option 0 Option 
-[36m│[39m  0 Option 0
-[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1 Option 1 Option [22m
-[36m│[39m  [2m1 Option 1[22m
+[36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
+[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m  Option 0 Option 0
+[36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
+[36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
+[36m│[39m  [2mOption 1 Option 1[22m
 [36m│[39m  [2m↑/↓[22m to navigate • [2mSpace:[22m select • 
 [36m│[39m  [2mEnter:[22m confirm
 [36m└[39m
 ",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=2>",
   "<erase.line><cursor.left count=1>",
-  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option ",
-  "<cursor.down count=11>",
-  "<cursor.backward count=999><cursor.up count=13>",
+  "[36m│[39m  [32m◼[39m Option 0 Option 0 Option 0 Option 0",
+  "<cursor.down count=9>",
+  "<cursor.backward count=999><cursor.up count=11>",
   "<cursor.down count=1>",
   "<erase.down>",
   "[32m◇[39m  foo

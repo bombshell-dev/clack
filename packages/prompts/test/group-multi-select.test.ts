@@ -1,4 +1,6 @@
+import { stripVTControlCharacters } from 'node:util';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { S_CHECKBOX_INACTIVE } from '../src/common.js';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
 
@@ -173,6 +175,59 @@ describe.each(['true', 'false'])('groupMultiselect (isCI = %s)', (isCI) => {
 
 		expect(value).toEqual(['group1value0']);
 		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('wraps options using the display width of the guide', async () => {
+		output.columns = 24;
+
+		const result = prompts.groupMultiselect({
+			message: 'foo',
+			input,
+			output,
+			options: {
+				group1: [
+					{ value: 'opt0', label: 'a'.repeat(17) },
+					{ value: 'opt1', label: 'b'.repeat(18) },
+				],
+			},
+		});
+
+		input.emit('keypress', '', { name: 'escape' });
+
+		await result;
+
+		const frame = stripVTControlCharacters(output.buffer[1] ?? '');
+		expect(frame).toContain(`│  │ ${S_CHECKBOX_INACTIVE} ${'a'.repeat(17)}\n`);
+		expect(frame).toContain(`│  └ ${S_CHECKBOX_INACTIVE} \n│  ${'b'.repeat(18)}\n`);
+	});
+
+	test('wraps options using the display width of the guide in the error state', async () => {
+		output.columns = 24;
+
+		const result = prompts.groupMultiselect({
+			message: 'foo',
+			input,
+			output,
+			options: {
+				group1: [
+					{ value: 'opt0', label: 'a'.repeat(17) },
+					{ value: 'opt1', label: 'b'.repeat(18) },
+				],
+			},
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		const errorFrame = output.buffer
+			.map((chunk) => stripVTControlCharacters(chunk))
+			.find((chunk) => chunk.includes('Please select at'));
+		expect(errorFrame).toContain(`│  │ ${S_CHECKBOX_INACTIVE} ${'a'.repeat(17)}\n`);
+		expect(errorFrame).toContain(`│  └ ${S_CHECKBOX_INACTIVE} \n│  ${'b'.repeat(18)}\n`);
 	});
 
 	describe('selectableGroups = false', () => {

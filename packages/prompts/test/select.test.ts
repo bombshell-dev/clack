@@ -1,5 +1,7 @@
+import { stripVTControlCharacters } from 'node:util';
 import { updateSettings } from '@clack/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { S_RADIO_ACTIVE, S_RADIO_INACTIVE } from '../src/common.js';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
 
@@ -189,6 +191,28 @@ describe.each(['true', 'false'])('select (isCI = %s)', (isCI) => {
 		await result;
 
 		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('wraps options using the display width of the guide', async () => {
+		output.columns = 24;
+
+		const result = prompts.select({
+			message: 'foo',
+			options: [
+				{ value: 'opt0', label: 'a'.repeat(19) },
+				{ value: 'opt1', label: 'b'.repeat(20) },
+			],
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		const frame = stripVTControlCharacters(output.buffer[1] ?? '');
+		expect(frame).toContain(`│  ${S_RADIO_ACTIVE} ${'a'.repeat(19)}\n`);
+		expect(frame).toContain(`│  ${S_RADIO_INACTIVE} \n│  ${'b'.repeat(20)}\n`);
 	});
 
 	test('wraps long cancelled message', async () => {
