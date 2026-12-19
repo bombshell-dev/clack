@@ -124,22 +124,30 @@ export default class AutocompletePrompt<T extends OptionLike> extends Prompt<
 				initialValues = opts.initialValue.slice(0, 1);
 			}
 		} else {
-			if (!this.multiple && this.options.length > 0) {
-				initialValues = [this.options[0]?.value];
+			if (!this.multiple) {
+				// Start on the first option the user is allowed to pick
+				const firstEnabled = options.find((opt) => !opt.disabled);
+				if (firstEnabled) {
+					initialValues = [firstEnabled.value];
+				}
 			}
 		}
 
 		if (initialValues) {
 			for (const selectedValue of initialValues) {
 				const selectedIndex = options.findIndex((opt) => opt.value === selectedValue);
-				if (selectedIndex !== -1) {
+				// A disabled initial value stays selected in multiple mode, where it acts as a locked choice
+				if (selectedIndex !== -1 && (this.multiple || !options[selectedIndex]?.disabled)) {
 					this.toggleSelected(selectedValue);
 					this.#cursor = selectedIndex;
 				}
 			}
 		}
 
-		this.focusedValue = this.options[this.#cursor]?.value;
+		// The cursor can still sit on a disabled option, such as a disabled first option or a locked initial value
+		this.#cursor = findCursor(this.#cursor, 0, this.filteredOptions);
+		const focusedOption = this.filteredOptions[this.#cursor];
+		this.focusedValue = focusedOption && !focusedOption.disabled ? focusedOption.value : undefined;
 
 		this.on('key', (char, key) => this.#onKey(char, key));
 		this.on('userInput', (value) => this.#onUserInputChanged(value));
