@@ -366,6 +366,19 @@ describe('autocomplete', () => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('submits the first enabled option when the first option is disabled', async () => {
+		const result = autocomplete({
+			message: 'Select a fruit',
+			options: [{ value: 'kiwi', label: 'Kiwi', disabled: true }, ...testOptions],
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+
+		expect(await result).toBe('apple');
+	});
+
 	test('cannot select disabled options when only one left', async () => {
 		const optionsWithDisabled = [...testOptions, { value: 'kiwi', label: 'Kiwi', disabled: true }];
 		const result = autocomplete({
