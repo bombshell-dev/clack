@@ -1,6 +1,7 @@
 import type { Key } from 'node:readline';
 import { styleText } from 'node:util';
 import { findTextCursor } from '../utils/cursor.js';
+import { validateWithDefault } from '../utils/validation.js';
 import Prompt, { type PromptOptions } from './prompt.js';
 
 type CursorAction = 'up' | 'down' | 'left' | 'right';
@@ -105,6 +106,7 @@ export default class MultiLinePrompt extends Prompt<string> {
 			{
 				...opts,
 				initialUserInput,
+				validate: validateWithDefault(opts.validate, opts.defaultValue),
 			},
 			false
 		);

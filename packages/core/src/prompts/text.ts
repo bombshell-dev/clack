@@ -1,4 +1,5 @@
 import { styleText } from 'node:util';
+import { validateWithDefault } from '../utils/validation.js';
 import Prompt, { type PromptOptions } from './prompt.js';
 
 export interface TextOptions extends PromptOptions<string, TextPrompt> {
@@ -27,6 +28,7 @@ export default class TextPrompt extends Prompt<string> {
 		super({
 			...opts,
 			initialUserInput: opts.initialUserInput ?? opts.initialValue,
+			validate: validateWithDefault(opts.validate, opts.defaultValue),
 		});
 
 		this.on('userInput', (input) => {
