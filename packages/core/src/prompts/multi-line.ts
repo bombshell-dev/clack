@@ -1,6 +1,7 @@
 import type { Key } from 'node:readline';
 import { styleText } from 'node:util';
 import { findTextCursor } from '../utils/cursor.js';
+import { isInsideSurrogate } from '../utils/string.js';
 import Prompt, { type PromptOptions } from './prompt.js';
 
 type CursorAction = 'up' | 'down' | 'left' | 'right';
@@ -10,11 +11,6 @@ const cursorActions = new Set<CursorAction>(['up', 'down', 'left', 'right']);
 function isControlCharacter(char: string): boolean {
 	const code = char.charCodeAt(0);
 	return code === 0x7f || (code < 0x20 && char !== '\t' && char !== '\n');
-}
-
-// true when `index` sits between the two halves of a surrogate pair (an emoji, for example)
-function isInsideSurrogate(text: string, index: number): boolean {
-	return (text.codePointAt(index - 1) ?? 0) > 0xffff;
 }
 
 export interface MultiLineOptions extends PromptOptions<string, MultiLinePrompt> {

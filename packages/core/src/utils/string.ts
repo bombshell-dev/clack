@@ -17,3 +17,8 @@ export function diffLines(a: string, b: string) {
 		numLines,
 	};
 }
+
+// true when `index` sits between the two halves of a surrogate pair (an emoji, for example)
+export function isInsideSurrogate(text: string, index: number): boolean {
+	return (text.codePointAt(index - 1) ?? 0) > 0xffff;
+}
