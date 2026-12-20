@@ -59,7 +59,19 @@ function parse(parts: DateParts): { year: number; month: number; day: number } {
 }
 
 function daysInMonth(year: number, month: number): number {
-	return new Date(year || 2001, month || 1, 0).getDate();
+	// Day 0 of the following month is the last day of `month`. Use
+	// setUTCFullYear so years below 100 are not mapped onto 1900-1999,
+	// which Date.UTC and the Date constructor do for two-digit years.
+	const d = new Date(0);
+	d.setUTCFullYear(year || 2001, month || 1, 0);
+	return d.getUTCDate();
+}
+
+/** Build a UTC date without the 1900-mapping for years below 100. */
+function utcDate(year: number, month: number, day: number): Date {
+	const d = new Date(Date.UTC(2000, month - 1, day));
+	d.setUTCFullYear(year);
+	return d;
 }
 
 /** Validate and return calendar parts, or undefined if invalid */
@@ -68,7 +80,7 @@ function validParts(parts: DateParts): { year: number; month: number; day: numbe
 	if (!year || year < 0 || year > 9999) return undefined;
 	if (!month || month < 1 || month > 12) return undefined;
 	if (!day || day < 1) return undefined;
-	const d = new Date(Date.UTC(year, month - 1, day));
+	const d = utcDate(year, month, day);
 	if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day)
 		return undefined;
 	return { year, month, day };
@@ -76,7 +88,7 @@ function validParts(parts: DateParts): { year: number; month: number; day: numbe
 
 function toDate(parts: DateParts): Date | undefined {
 	const p = validParts(parts);
-	return p ? new Date(Date.UTC(p.year, p.month - 1, p.day)) : undefined;
+	return p ? utcDate(p.year, p.month, p.day) : undefined;
 }
 
 function segmentBounds(
