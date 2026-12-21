@@ -39,6 +39,22 @@ export type Validate<TValue> =
 	| StandardSchemaV1<TValue | undefined, unknown>;
 
 /**
+ * Wraps a `validate` option so that an empty value is validated as the
+ * prompt's `defaultValue`, which is the value that will be submitted.
+ * Without this, pressing Enter on an empty prompt validates `undefined`
+ * (or `''`) even though the default value is what gets returned.
+ */
+export function validateWithDefault(
+	validate: Validate<string> | undefined,
+	defaultValue: string | undefined
+): Validate<string> | undefined {
+	if (!validate || defaultValue === undefined) {
+		return validate;
+	}
+	return (value) => runValidation(validate, value || defaultValue);
+}
+
+/**
  * Runs the `validate()` option and normalizes the result
  * @param validate - The validate option
  * @param value - The user input
