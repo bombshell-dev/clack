@@ -199,6 +199,115 @@ describe('AutocompletePrompt', () => {
 		expect(result).to.deep.equal([]);
 	});
 
+	test('starts on the first enabled option when the first option is disabled', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [{ value: 'apple', disabled: true }, { value: 'banana' }, { value: 'cherry' }],
+		});
+
+		expect(instance.cursor).to.equal(1);
+		expect(instance.focusedValue).to.equal('banana');
+		expect(instance.selectedValues).to.deep.equal(['banana']);
+
+		const promise = instance.prompt();
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.equal('banana');
+	});
+
+	test('selects the first enabled option instead of a disabled initialValue in single mode', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [{ value: 'apple' }, { value: 'banana', disabled: true }],
+			initialValue: ['banana'],
+		});
+
+		expect(instance.cursor).to.equal(0);
+		expect(instance.focusedValue).to.equal('apple');
+		expect(instance.selectedValues).to.deep.equal(['apple']);
+
+		const promise = instance.prompt();
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.equal('apple');
+	});
+
+	test('selects the first option when initialValue is not an option in single mode', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [{ value: 'apple' }, { value: 'banana' }],
+			initialValue: ['kiwi'],
+		});
+
+		expect(instance.focusedValue).to.equal('apple');
+		expect(instance.selectedValues).to.deep.equal(['apple']);
+
+		const promise = instance.prompt();
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.equal('apple');
+	});
+
+	test('Tab does not select a disabled first option in multiple', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [{ value: 'apple', disabled: true }, { value: 'banana' }],
+			multiple: true,
+		});
+
+		expect(instance.cursor).to.equal(1);
+		expect(instance.focusedValue).to.equal('banana');
+
+		const promise = instance.prompt();
+		input.emit('keypress', '\t', { name: 'tab' });
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.deep.equal(['banana']);
+	});
+
+	test('keeps a disabled initialValue selected in multiple mode', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [{ value: 'apple', disabled: true }, { value: 'banana' }],
+			initialValue: ['apple'],
+			multiple: true,
+		});
+
+		expect(instance.cursor).to.equal(1);
+		expect(instance.focusedValue).to.equal('banana');
+		expect(instance.selectedValues).to.deep.equal(['apple']);
+
+		const promise = instance.prompt();
+		input.emit('keypress', '\t', { name: 'tab' });
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.deep.equal(['apple', 'banana']);
+	});
+
+	test('focuses nothing when every option is disabled', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [
+				{ value: 'apple', disabled: true },
+				{ value: 'banana', disabled: true },
+			],
+		});
+
+		expect(instance.focusedValue).to.equal(undefined);
+		expect(instance.selectedValues).to.deep.equal([]);
+
+		const promise = instance.prompt();
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.equal(undefined);
+	});
+
 	test('Tab with empty input and placeholder fills input and submit returns matching option', async () => {
 		const instance = new AutocompletePrompt({
 			input,

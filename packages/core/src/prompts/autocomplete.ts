@@ -123,23 +123,25 @@ export default class AutocompletePrompt<T extends OptionLike> extends Prompt<
 			} else {
 				initialValues = opts.initialValue.slice(0, 1);
 			}
-		} else {
-			if (!this.multiple && this.options.length > 0) {
-				initialValues = [this.options[0]?.value];
-			}
 		}
 
 		if (initialValues) {
 			for (const selectedValue of initialValues) {
 				const selectedIndex = options.findIndex((opt) => opt.value === selectedValue);
-				if (selectedIndex !== -1) {
+				// A disabled initial value stays selected in multiple mode, where it acts as a locked choice
+				if (selectedIndex !== -1 && (this.multiple || !options[selectedIndex]?.disabled)) {
 					this.toggleSelected(selectedValue);
 					this.#cursor = selectedIndex;
 				}
 			}
 		}
 
-		this.focusedValue = this.options[this.#cursor]?.value;
+		this.#cursor = findCursor(this.#cursor, 0, this.filteredOptions);
+		const focusedOption = this.filteredOptions[this.#cursor];
+		this.focusedValue = focusedOption?.disabled ? undefined : focusedOption?.value;
+		if (!this.multiple && this.selectedValues.length === 0 && this.focusedValue !== undefined) {
+			this.selectedValues = [this.focusedValue];
+		}
 
 		this.on('key', (char, key) => this.#onKey(char, key));
 		this.on('userInput', (value) => this.#onUserInputChanged(value));
