@@ -1,4 +1,5 @@
 import { styleText } from 'node:util';
+import { isInsideSurrogate } from '../utils/string.js';
 import Prompt, { type PromptOptions } from './prompt.js';
 
 export interface TextOptions extends PromptOptions<string, TextPrompt> {
@@ -15,9 +16,10 @@ export default class TextPrompt extends Prompt<string> {
 		if (this.cursor >= userInput.length) {
 			return `${this.userInput}█`;
 		}
+		const cursorEnd = this.cursor + (isInsideSurrogate(userInput, this.cursor + 1) ? 2 : 1);
 		const preCursor = userInput.slice(0, this.cursor);
-		const cursorChar = userInput.slice(this.cursor, this.cursor + 1);
-		const rest = userInput.slice(this.cursor + 1);
+		const cursorChar = userInput.slice(this.cursor, cursorEnd);
+		const rest = userInput.slice(cursorEnd);
 		return `${preCursor}${styleText('inverse', cursorChar)}${rest}`;
 	}
 	get cursor() {

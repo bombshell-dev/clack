@@ -96,6 +96,19 @@ describe('TextPrompt', () => {
 			expect(instance.userInputWithCursor).to.equal(`fo${styleText('inverse', 'o')}`);
 		});
 
+		test('highlights a whole astral character', () => {
+			const instance = new TextPrompt({
+				input,
+				output,
+				render: () => 'foo',
+			});
+			instance.prompt();
+			input.emit('keypress', 'x', { name: 'x' });
+			input.emit('keypress', '👍', { name: undefined });
+			input.emit('keypress', undefined, { name: 'left' });
+			expect(instance.userInputWithCursor).to.equal(`x${styleText('inverse', '👍')}`);
+		});
+
 		test('shows cursor at end if beyond value', () => {
 			const instance = new TextPrompt({
 				input,

@@ -456,6 +456,22 @@ describe('AutocompletePrompt', () => {
 			expect(instance.userInputWithCursor).to.equal(`a${styleText('inverse', 'p')}`);
 		});
 
+		test('highlights a whole astral character', () => {
+			const instance = new AutocompletePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				options: testOptions,
+			});
+
+			instance.prompt();
+			input.emit('keypress', 'a', { name: 'a' });
+			input.emit('keypress', '👍', { name: undefined });
+			input.emit('keypress', undefined, { name: 'left' });
+
+			expect(instance.userInputWithCursor).to.equal(`a${styleText('inverse', '👍')}`);
+		});
+
 		test('keeps the text cursor in place when navigating options', () => {
 			const instance = new AutocompletePrompt({
 				input,

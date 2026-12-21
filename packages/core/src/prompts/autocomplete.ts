@@ -1,6 +1,7 @@
 import type { Key } from 'node:readline';
 import { styleText } from 'node:util';
 import { findCursor } from '../utils/cursor.js';
+import { isInsideSurrogate } from '../utils/string.js';
 import Prompt, { type PromptOptions } from './prompt.js';
 
 interface OptionLike {
@@ -92,9 +93,10 @@ export default class AutocompletePrompt<T extends OptionLike> extends Prompt<
 		if (this._cursor >= this.userInput.length) {
 			return `${this.userInput}█`;
 		}
+		const cursorEnd = this._cursor + (isInsideSurrogate(this.userInput, this._cursor + 1) ? 2 : 1);
 		const preCursor = this.userInput.slice(0, this._cursor);
-		const cursorChar = this.userInput.slice(this._cursor, this._cursor + 1);
-		const rest = this.userInput.slice(this._cursor + 1);
+		const cursorChar = this.userInput.slice(this._cursor, cursorEnd);
+		const rest = this.userInput.slice(cursorEnd);
 		return `${preCursor}${styleText('inverse', cursorChar)}${rest}`;
 	}
 
