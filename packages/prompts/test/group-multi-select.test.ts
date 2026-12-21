@@ -1,6 +1,4 @@
-import { stripVTControlCharacters } from 'node:util';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
-import { S_CHECKBOX_INACTIVE } from '../src/common.js';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
 
@@ -196,9 +194,7 @@ describe.each(['true', 'false'])('groupMultiselect (isCI = %s)', (isCI) => {
 
 		await result;
 
-		const frame = stripVTControlCharacters(output.buffer[1] ?? '');
-		expect(frame).toContain(`│  │ ${S_CHECKBOX_INACTIVE} ${'a'.repeat(17)}\n`);
-		expect(frame).toContain(`│  └ ${S_CHECKBOX_INACTIVE} \n│  ${'b'.repeat(18)}\n`);
+		expect(output.buffer).toMatchSnapshot();
 	});
 
 	test('wraps options using the display width of the guide in the error state', async () => {
@@ -223,11 +219,7 @@ describe.each(['true', 'false'])('groupMultiselect (isCI = %s)', (isCI) => {
 
 		await result;
 
-		const errorFrame = output.buffer
-			.map((chunk) => stripVTControlCharacters(chunk))
-			.find((chunk) => chunk.includes('Please select at'));
-		expect(errorFrame).toContain(`│  │ ${S_CHECKBOX_INACTIVE} ${'a'.repeat(17)}\n`);
-		expect(errorFrame).toContain(`│  └ ${S_CHECKBOX_INACTIVE} \n│  ${'b'.repeat(18)}\n`);
+		expect(output.buffer).toMatchSnapshot();
 	});
 
 	describe('selectableGroups = false', () => {

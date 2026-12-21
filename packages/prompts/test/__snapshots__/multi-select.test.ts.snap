@@ -954,6 +954,55 @@ exports[`multiselect (isCI = false) > wraps long messages 1`] = `
 ]
 `;
 
+exports[`multiselect (isCI = false) > wraps options using the display width of the guide in the error state 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  foo
+[36m│[39m  [36m◻[39m aaaaaaaaaaaaaaaaaaa
+[36m│[39m  [2m◻[22m 
+[36m│[39m  [2mbbbbbbbbbbbbbbbbbbbb[22m
+[36m│[39m  [2m↑/↓[22m to navigate • 
+[36m│[39m  [2mSpace:[22m select • 
+[36m│[39m  [2mEnter:[22m confirm
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=9>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[33m▲[39m  foo
+[33m│[39m  [36m◻[39m aaaaaaaaaaaaaaaaaaa
+[33m│[39m  [2m◻[22m 
+[33m│[39m  [2mbbbbbbbbbbbbbbbbbbbb[22m
+[33m└[39m  [33mPlease select at [39m
+[33mleast one option.[39m
+   [0m[2mPress [90m[47m[7m space [27m[49m[39m to 
+select, [90m[47m[7m enter [27m[49m[39m to 
+submit[22m[0m
+",
+  "<cursor.backward count=999><cursor.up count=10>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[36m◆[39m  foo
+[36m│[39m  [32m◼[39m aaaaaaaaaaaaaaaaaaa
+[36m│[39m  [2m◻[22m 
+[36m│[39m  [2mbbbbbbbbbbbbbbbbbbbb[22m
+[36m│[39m  [2m↑/↓[22m to navigate • 
+[36m│[39m  [2mSpace:[22m select • 
+[36m│[39m  [2mEnter:[22m confirm
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=9>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+[90m│[39m  [2maaaaaaaaaaaaaaaaaaa[22m",
+  "
+",
+  "<cursor.show>",
+]
+`;
+
 exports[`multiselect (isCI = false) > wraps success state with long options 1`] = `
 [
   "<cursor.hide>",
@@ -1935,6 +1984,55 @@ exports[`multiselect (isCI = true) > wraps long messages 1`] = `
 [32m│[39m  foo foo foo foo foo foo foo foo foo 
 [32m│[39m  foo foo
 [90m│[39m  [2mopt0[22m",
+  "
+",
+  "<cursor.show>",
+]
+`;
+
+exports[`multiselect (isCI = true) > wraps options using the display width of the guide in the error state 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  foo
+[36m│[39m  [36m◻[39m aaaaaaaaaaaaaaaaaaa
+[36m│[39m  [2m◻[22m 
+[36m│[39m  [2mbbbbbbbbbbbbbbbbbbbb[22m
+[36m│[39m  [2m↑/↓[22m to navigate • 
+[36m│[39m  [2mSpace:[22m select • 
+[36m│[39m  [2mEnter:[22m confirm
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=9>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[33m▲[39m  foo
+[33m│[39m  [36m◻[39m aaaaaaaaaaaaaaaaaaa
+[33m│[39m  [2m◻[22m 
+[33m│[39m  [2mbbbbbbbbbbbbbbbbbbbb[22m
+[33m└[39m  [33mPlease select at [39m
+[33mleast one option.[39m
+   [0m[2mPress [90m[47m[7m space [27m[49m[39m to 
+select, [90m[47m[7m enter [27m[49m[39m to 
+submit[22m[0m
+",
+  "<cursor.backward count=999><cursor.up count=10>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[36m◆[39m  foo
+[36m│[39m  [32m◼[39m aaaaaaaaaaaaaaaaaaa
+[36m│[39m  [2m◻[22m 
+[36m│[39m  [2mbbbbbbbbbbbbbbbbbbbb[22m
+[36m│[39m  [2m↑/↓[22m to navigate • 
+[36m│[39m  [2mSpace:[22m select • 
+[36m│[39m  [2mEnter:[22m confirm
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=9>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[32m◇[39m  foo
+[90m│[39m  [2maaaaaaaaaaaaaaaaaaa[22m",
   "
 ",
   "<cursor.show>",
