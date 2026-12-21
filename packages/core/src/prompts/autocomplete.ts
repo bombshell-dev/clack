@@ -123,14 +123,6 @@ export default class AutocompletePrompt<T extends OptionLike> extends Prompt<
 			} else {
 				initialValues = opts.initialValue.slice(0, 1);
 			}
-		} else {
-			if (!this.multiple) {
-				// Start on the first option the user is allowed to pick
-				const firstEnabled = options.find((opt) => !opt.disabled);
-				if (firstEnabled) {
-					initialValues = [firstEnabled.value];
-				}
-			}
 		}
 
 		if (initialValues) {
@@ -144,10 +136,12 @@ export default class AutocompletePrompt<T extends OptionLike> extends Prompt<
 			}
 		}
 
-		// The cursor can still sit on a disabled option, such as a disabled first option or a locked initial value
 		this.#cursor = findCursor(this.#cursor, 0, this.filteredOptions);
 		const focusedOption = this.filteredOptions[this.#cursor];
-		this.focusedValue = focusedOption && !focusedOption.disabled ? focusedOption.value : undefined;
+		this.focusedValue = focusedOption?.disabled ? undefined : focusedOption?.value;
+		if (!this.multiple && this.selectedValues.length === 0 && this.focusedValue !== undefined) {
+			this.selectedValues = [this.focusedValue];
+		}
 
 		this.on('key', (char, key) => this.#onKey(char, key));
 		this.on('userInput', (value) => this.#onUserInputChanged(value));
