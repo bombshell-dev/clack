@@ -175,6 +175,53 @@ describe.each(['true', 'false'])('groupMultiselect (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('wraps options using the display width of the guide', async () => {
+		output.columns = 24;
+
+		const result = prompts.groupMultiselect({
+			message: 'foo',
+			input,
+			output,
+			options: {
+				group1: [
+					{ value: 'opt0', label: 'a'.repeat(17) },
+					{ value: 'opt1', label: 'b'.repeat(18) },
+				],
+			},
+		});
+
+		input.emit('keypress', '', { name: 'escape' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('wraps options using the display width of the guide in the error state', async () => {
+		output.columns = 24;
+
+		const result = prompts.groupMultiselect({
+			message: 'foo',
+			input,
+			output,
+			options: {
+				group1: [
+					{ value: 'opt0', label: 'a'.repeat(17) },
+					{ value: 'opt1', label: 'b'.repeat(18) },
+				],
+			},
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	describe('selectableGroups = false', () => {
 		test('cannot select groups', async () => {
 			const result = prompts.groupMultiselect({

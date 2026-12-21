@@ -385,6 +385,28 @@ describe.each(['true', 'false'])('multiselect (isCI = %s)', (isCI) => {
 		expect(output.buffer).toMatchSnapshot();
 	});
 
+	test('wraps options using the display width of the guide in the error state', async () => {
+		output.columns = 24;
+
+		const result = prompts.multiselect({
+			message: 'foo',
+			options: [
+				{ value: 'opt0', label: 'a'.repeat(19) },
+				{ value: 'opt1', label: 'b'.repeat(20) },
+			],
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		await result;
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
 	test('wraps cancelled state with long options', async () => {
 		output.columns = 40;
 
