@@ -200,9 +200,11 @@ export default class AutocompletePrompt<T extends OptionLike> extends Prompt<
 		// Start navigation mode with up/down arrows
 		if (isUpKey || isDownKey) {
 			this.#cursor = findCursor(this.#cursor, isUpKey ? -1 : 1, this.filteredOptions);
-			this.focusedValue = this.filteredOptions[this.#cursor]?.value;
+			// When every visible option is disabled, findCursor can't move off one, so don't focus it
+			const focusedOption = this.filteredOptions[this.#cursor];
+			this.focusedValue = focusedOption?.disabled ? undefined : focusedOption?.value;
 			if (!this.multiple) {
-				this.selectedValues = [this.focusedValue];
+				this.selectedValues = this.focusedValue === undefined ? [] : [this.focusedValue];
 			}
 			this.isNavigating = true;
 		} else if (isReturnKey) {
