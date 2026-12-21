@@ -1,6 +1,6 @@
 import { styleText } from 'node:util';
-import { validateWithDefault } from '../utils/validation.js';
 import Prompt, { type PromptOptions } from './prompt.js';
+import { validateWithDefault } from '../utils/validation.js';
 
 export interface TextOptions extends PromptOptions<string, TextPrompt> {
 	placeholder?: string;
