@@ -82,6 +82,14 @@ export function block({
 		// @ts-expect-error fix for https://github.com/nodejs/node/issues/31762#issuecomment-1441223907
 		rl.terminal = false;
 		rl.close();
+
+		// On Windows, leaving raw mode while stdin is still being read breaks the next prompt (#176).
+		// Wait until the paused input has stopped reading, and skip it if another prompt resumed it.
+		if (input instanceof ReadStream && input.isTTY && isWindows) {
+			setImmediate(() => {
+				if (!input.readableFlowing) input.setRawMode(false);
+			});
+		}
 	};
 }
 
