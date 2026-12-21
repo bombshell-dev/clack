@@ -362,6 +362,7 @@ export default class DatePrompt extends Prompt<Date> {
 			}
 			if (segment.type === 'year') {
 				const digits = display.replace(/_/g, '');
+				if (digits.length >= segment.len) return;
 				newVal = (digits + char).padStart(segment.len, '_');
 			}
 

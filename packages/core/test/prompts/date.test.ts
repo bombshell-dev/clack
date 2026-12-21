@@ -160,6 +160,24 @@ describe('DatePrompt', () => {
 		expect(instance.userInput).to.equal('2023/01/15');
 	});
 
+	test('ignores digits beyond year length when year is last segment', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'MDY',
+			initialValue: d('2025-01-15'),
+		});
+		instance.prompt();
+		input.emit('keypress', undefined, { name: 'right' });
+		input.emit('keypress', undefined, { name: 'right' });
+		for (const c of '20235') {
+			input.emit('keypress', c, { name: undefined, sequence: c });
+		}
+		expect(instance.userInput).to.equal('01/15/2023');
+		expect(instance.value?.toISOString().slice(0, 10)).to.equal('2023-01-15');
+	});
+
 	test('backspace clears entire segment at any cursor position', () => {
 		const instance = new DatePrompt({
 			input,
