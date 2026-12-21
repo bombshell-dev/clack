@@ -895,7 +895,7 @@ exports[`multiselect (isCI = false) > wraps cancelled state with long options 1`
   "[90m│[39m
 [36m◆[39m  foo
 [36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
-[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m   Option 0 Option 0 Option 0 Option 0 
 [36m│[39m  Option 0 Option 0
 [36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
 [36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
@@ -960,7 +960,7 @@ exports[`multiselect (isCI = false) > wraps success state with long options 1`] 
   "[90m│[39m
 [36m◆[39m  foo
 [36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
-[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m   Option 0 Option 0 Option 0 Option 0 
 [36m│[39m  Option 0 Option 0
 [36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
 [36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
@@ -1882,7 +1882,7 @@ exports[`multiselect (isCI = true) > wraps cancelled state with long options 1`]
   "[90m│[39m
 [36m◆[39m  foo
 [36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
-[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m   Option 0 Option 0 Option 0 Option 0 
 [36m│[39m  Option 0 Option 0
 [36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
 [36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
@@ -1947,7 +1947,7 @@ exports[`multiselect (isCI = true) > wraps success state with long options 1`] =
   "[90m│[39m
 [36m◆[39m  foo
 [36m│[39m  [36m◻[39m Option 0 Option 0 Option 0 Option 0
-[36m│[39m   Option 0 Option 0 Option 0 Option 0\x20
+[36m│[39m   Option 0 Option 0 Option 0 Option 0 
 [36m│[39m  Option 0 Option 0
 [36m│[39m  [2m◻[22m [2mOption 1 Option 1 Option 1 Option 1[22m
 [36m│[39m  [2m Option 1 Option 1 Option 1 Option 1 [22m
