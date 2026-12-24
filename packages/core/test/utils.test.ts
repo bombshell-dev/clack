@@ -1,7 +1,7 @@
 import type { Key } from 'node:readline';
 import { cursor } from 'sisteransi';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { block } from '../src/utils/index.js';
+import { block, getColumns, getRows } from '../src/utils/index.js';
 import { MockReadable } from './mock-readable.js';
 import { MockWritable } from './mock-writable.js';
 
@@ -84,6 +84,25 @@ describe('utils', () => {
 			input.emit('keypress', eventData, event);
 			callback();
 			expect(output.buffer).to.deep.equal([cursor.hide, cursor.show]);
+		});
+	});
+
+	describe('getColumns and getRows', () => {
+		test('use the size of the output', () => {
+			const output = Object.assign(new MockWritable(), { columns: 120, rows: 40 });
+
+			expect(getColumns(output)).to.equal(120);
+			expect(getRows(output)).to.equal(40);
+		});
+
+		test.each([
+			{ name: 'has no size', size: {} },
+			{ name: 'reports a size of 0', size: { columns: 0, rows: 0 } },
+		])('fall back to 80x20 when the output $name', ({ size }) => {
+			const output = Object.assign(new MockWritable(), size);
+
+			expect(getColumns(output)).to.equal(80);
+			expect(getRows(output)).to.equal(20);
 		});
 	});
 });
