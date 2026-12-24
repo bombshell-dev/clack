@@ -483,6 +483,19 @@ describe('DatePrompt', () => {
 			expect(instance.segments[2]?.type).to.equal('year');
 		});
 
+		test('locale separator ignores text after the last segment', () => {
+			const instance = new DatePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				locale: 'bg-BG', // formats as 15.03.2025 г.
+				initialValue: d('2025-03-15'),
+			});
+			instance.prompt();
+			expect(instance.separator).to.equal('.');
+			expect(instance.formattedValue).to.equal('15.03.2025');
+		});
+
 		test('explicit format overrides locale', () => {
 			const instance = new DatePrompt({
 				input,
