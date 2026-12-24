@@ -1,14 +1,11 @@
 import { stripVTControlCharacters as strip, styleText } from 'node:util';
+import { getColumns } from '@clack/core';
 import { S_BAR, S_ERROR, S_INFO, S_STEP_SUBMIT, S_SUCCESS, S_WARN } from './common.js';
 import type { LogMessageOptions } from './log.js';
 
 const prefix = `${styleText('gray', S_BAR)}  `;
 
 // TODO (43081j): this currently doesn't support custom `output` writables
-// because we rely on `columns` existing (i.e. `process.stdout.columns).
-//
-// If we want to support `output` being passed in, we will need to use
-// a condition like `if (output insance Writable)` to check if it has columns
 /**
  * Write log messages as text chunks arrive. Unlike `log`, these methods take
  * a synchronous or asynchronous iterable of strings.
@@ -35,7 +32,7 @@ export const stream = {
 				lineWidth = 3 + strip(chunk.slice(chunk.lastIndexOf('\n'))).length;
 			}
 			const chunkLen = strip(chunk).length;
-			if (lineWidth + chunkLen < process.stdout.columns) {
+			if (lineWidth + chunkLen < getColumns(process.stdout)) {
 				lineWidth += chunkLen;
 				process.stdout.write(chunk);
 			} else {
