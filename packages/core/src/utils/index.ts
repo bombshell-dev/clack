@@ -86,14 +86,14 @@ export function block({
 }
 
 export const getColumns = (output: Writable): number => {
-	if ('columns' in output && typeof output.columns === 'number') {
+	if ('columns' in output && typeof output.columns === 'number' && output.columns > 0) {
 		return output.columns;
 	}
 	return 80;
 };
 
 export const getRows = (output: Writable): number => {
-	if ('rows' in output && typeof output.rows === 'number') {
+	if ('rows' in output && typeof output.rows === 'number' && output.rows > 0) {
 		return output.rows;
 	}
 	return 20;
