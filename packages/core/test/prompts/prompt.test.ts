@@ -648,4 +648,105 @@ describe('Prompt', () => {
 		expect(instance.state).to.equal('submit');
 		expect(instance.error).to.equal('');
 	});
+
+	test('drops keys typed while async validation is pending', async () => {
+		let resolveValidation: (problem: string | undefined) => void = () => {};
+		const instance = new Prompt<string>({
+			input,
+			output,
+			render: () => 'foo',
+			validate: () =>
+				new Promise<string | undefined>((resolve) => {
+					resolveValidation = resolve;
+				}),
+		});
+		instance.on('userInput', (value) => {
+			instance.value = value;
+		});
+		const resultPromise = instance.prompt();
+
+		input.emit('keypress', 'a', { name: 'a' });
+		input.emit('keypress', '', { name: 'return' });
+		expect(instance.state).to.equal('validating');
+		input.emit('keypress', 'x', { name: 'x' });
+		input.emit('keypress', 'y', { name: 'y' });
+		input.emit('keypress', '', { name: 'left' });
+
+		resolveValidation('Invalid value');
+		await waitForTick();
+		expect(instance.state).to.equal('error');
+
+		input.emit('keypress', 'b', { name: 'b' });
+		expect(instance.userInput).to.equal('ab');
+
+		input.emit('keypress', '', { name: 'return' });
+		resolveValidation(undefined);
+		expect(await resultPromise).to.equal('ab');
+	});
+
+	test('keeps readline open on ctrl-c while async validation is pending', async () => {
+		let resolveValidation: (problem: string | undefined) => void = () => {};
+		const instance = new Prompt<string>({
+			input,
+			output,
+			render: () => 'foo',
+			validate: () =>
+				new Promise<string | undefined>((resolve) => {
+					resolveValidation = resolve;
+				}),
+		});
+		const resultPromise = instance.prompt();
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '\x03', { name: 'c', ctrl: true });
+		expect(instance.state).to.equal('validating');
+
+		resolveValidation('Invalid value');
+		await waitForTick();
+		expect(instance.state).to.equal('error');
+		expect(instance.error).to.equal('Invalid value');
+
+		input.emit('keypress', 'a', { name: 'a' });
+		expect(instance.userInput).to.equal('a');
+
+		input.emit('keypress', '\x03', { name: 'c', ctrl: true });
+		expect(isCancel(await resultPromise)).to.equal(true);
+	});
+
+	test.each([undefined, 'Invalid value'])(
+		'stays cancelled when aborted before async validation resolves to %s',
+		async (problem) => {
+			const abortController = new AbortController();
+			const onFinalize = vi.fn();
+			let resolveValidation: (problem: string | undefined) => void = () => {};
+			const instance = new Prompt<string>({
+				input,
+				output,
+				render() {
+					return this.state;
+				},
+				signal: abortController.signal,
+				validate: () =>
+					new Promise<string | undefined>((resolve) => {
+						resolveValidation = resolve;
+					}),
+			});
+			instance.on('finalize', onFinalize);
+			const resultPromise = instance.prompt();
+
+			input.emit('keypress', '', { name: 'return' });
+			expect(instance.state).to.equal('validating');
+			abortController.abort();
+			expect(isCancel(await resultPromise)).to.equal(true);
+
+			output.buffer = [];
+			onFinalize.mockClear();
+			resolveValidation(problem);
+			await waitForTick();
+
+			expect(instance.state).to.equal('cancel');
+			expect(onFinalize).not.toHaveBeenCalled();
+			expect(output.buffer).to.deep.equal([]);
+		}
+	);
 });

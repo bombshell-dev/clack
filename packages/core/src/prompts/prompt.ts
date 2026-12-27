@@ -165,6 +165,9 @@ export default class Prompt<TValue> {
 				escapeCodeTimeout: 50,
 				terminal: true,
 			});
+			// Without a listener, readline closes itself on ctrl+c. Cancelling is up to `onKeypress`,
+			// which ignores the key while an async validation is pending.
+			this.rl.on('SIGINT', () => {});
 			this.rl.prompt();
 
 			if (this.opts.initialUserInput !== undefined) {
@@ -283,9 +286,16 @@ export default class Prompt<TValue> {
 				} catch (err) {
 					problem = err instanceof Error ? err : String(err) || 'Validation failed';
 				}
+				// The prompt was already cancelled while the validation was pending
+				if (this.state === 'cancel') {
+					return;
+				}
 				if (problem) {
 					this.error = problem instanceof Error ? problem.message : problem;
 					this.state = 'error';
+					// Drop the keys readline buffered while the validation was pending
+					this.rl?.write(null, { ctrl: true, name: 'e' });
+					this.rl?.write(null, { ctrl: true, name: 'u' });
 					this.rl?.write(this.userInput);
 				}
 			}
