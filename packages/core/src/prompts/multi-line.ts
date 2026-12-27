@@ -2,8 +2,8 @@ import type { Key } from 'node:readline';
 import { styleText } from 'node:util';
 import { findTextCursor } from '../utils/cursor.js';
 import { isInsideSurrogate } from '../utils/string.js';
-import Prompt, { type PromptOptions } from './prompt.js';
 import { validateWithDefault } from '../utils/validation.js';
+import Prompt, { type PromptOptions } from './prompt.js';
 
 type CursorAction = 'up' | 'down' | 'left' | 'right';
 const cursorActions = new Set<CursorAction>(['up', 'down', 'left', 'right']);
