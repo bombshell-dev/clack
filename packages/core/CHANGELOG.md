@@ -1,5 +1,31 @@
 # @clack/core
 
+## 1.6.1
+
+### Patch Changes
+
+- [#638](https://github.com/bombshell-dev/clack/pull/638) [`5f27460`](https://github.com/bombshell-dev/clack/commit/5f274603f0a4c15633d46b1060eb1d4eb69609f2) Thanks [@kuldeepsinh19](https://github.com/kuldeepsinh19)! - Stop the multi-line prompt from inserting control characters into its value, such as the DEL sent by backspace at the start of the input or the characters sent by ctrl+key combinations.
+
+- [#662](https://github.com/bombshell-dev/clack/pull/662) [`1cdc0b1`](https://github.com/bombshell-dev/clack/commit/1cdc0b19319d5410e07424b2e1a06caf01b01cf3) Thanks [@43081j](https://github.com/43081j)! - Enforce max length on years in date prompts, i.e. so you can no longer enter more than a 4 digit year.
+
+- [#654](https://github.com/bombshell-dev/clack/pull/654) [`45d0293`](https://github.com/bombshell-dev/clack/commit/45d0293b709a3fe66c15773c4620bcae31a5267b) Thanks [@kuldeepsinh19](https://github.com/kuldeepsinh19)! - Let the date prompt accept days 30 and 31 when typed: a `3` in the day segment now waits for a second digit instead of being completed as `03` and moving on.
+
+- [#660](https://github.com/bombshell-dev/clack/pull/660) [`e763a5f`](https://github.com/bombshell-dev/clack/commit/e763a5fd44b4faa01faec12f38bcc4304f31919a) Thanks [@phatstraws](https://github.com/phatstraws)! - The `a` (select all) and `i` (invert) keys in `MultiSelectPrompt` now leave a disabled option that is listed in `initialValues` selected, instead of dropping it from the value.
+
+- [#666](https://github.com/bombshell-dev/clack/pull/666) [`fc33f31`](https://github.com/bombshell-dev/clack/commit/fc33f31f4e18cfeaa5e20b79e5cfcad4746415bb) Thanks [@inj-src](https://github.com/inj-src)! - Start `autocomplete` and `autocompleteMultiselect` on the first enabled option instead of a disabled one, and have `autocomplete` select the focused option when `initialValue` is disabled or not in the options.
+
+- [#623](https://github.com/bombshell-dev/clack/pull/623) [`cc90579`](https://github.com/bombshell-dev/clack/commit/cc905794b50e12d7f74fb4493fbe4d8f43d61ab5) Thanks [@MFA-G](https://github.com/MFA-G)! - Cancel a prompt when its input stream ends (e.g. stdin is `/dev/null` or piped input runs out) instead of leaving the returned promise pending forever.
+
+- [#647](https://github.com/bombshell-dev/clack/pull/647) [`7b34842`](https://github.com/bombshell-dev/clack/commit/7b348428438e0d7dcc74fad566d844407c05c6fb) Thanks [@43081j](https://github.com/43081j)! - Render cancelled frame when aborted by a signal. When cancelling a prompt, we render a final frame to allow for cancellation messages. Signal abortions were missing this logic.
+
+- [#649](https://github.com/bombshell-dev/clack/pull/649) [`8f21c2d`](https://github.com/bombshell-dev/clack/commit/8f21c2d31227ecdd57bf035ae025bdab485068c4) Thanks [@kuldeepsinh19](https://github.com/kuldeepsinh19)! - Draw the autocomplete text cursor at the typing position instead of at the index of the focused option.
+
+- [#658](https://github.com/bombshell-dev/clack/pull/658) [`aa69814`](https://github.com/bombshell-dev/clack/commit/aa69814f545377e51aa0cf62ab5826cc33bcd3fc) Thanks [@ronavkarumsi04](https://github.com/ronavkarumsi04)! - Show errors thrown by a `validate` function (or rejected by an async one) as the validation message instead of crashing the prompt.
+
+- [#669](https://github.com/bombshell-dev/clack/pull/669) [`29bd3c0`](https://github.com/bombshell-dev/clack/commit/29bd3c04f93999530e204cf55d1e650ede98d1fe) Thanks [@imharjot](https://github.com/imharjot)! - Stop the `text` and `autocomplete` prompts from splitting emoji and other astral characters in half when the cursor is on them.
+
+- [#641](https://github.com/bombshell-dev/clack/pull/641) [`549f7df`](https://github.com/bombshell-dev/clack/commit/549f7df14f74dd55a24a1fd5c00ead12ff102061) Thanks [@kuldeepsinh19](https://github.com/kuldeepsinh19)! - Stop the multi-line prompt from splitting emoji and other astral characters in half when typing after them, deleting them or moving the cursor over them.
+
 ## 1.6.0
 
 ### Minor Changes
