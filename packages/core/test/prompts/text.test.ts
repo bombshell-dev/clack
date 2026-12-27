@@ -42,6 +42,55 @@ describe('TextPrompt', () => {
 		expect(result).to.equal('bleep bloop');
 	});
 
+	test('validates the default value when submitting empty input', async () => {
+		const validate = vi.fn((value: string | undefined) =>
+			value ? undefined : 'Please enter a value'
+		);
+		const instance = new TextPrompt({
+			input,
+			output,
+			render: () => 'foo',
+			defaultValue: 'bleep bloop',
+			validate,
+		});
+		const resultPromise = instance.prompt();
+		input.emit('keypress', '', { name: 'return' });
+		const result = await resultPromise;
+		expect(validate).toHaveBeenCalledWith('bleep bloop');
+		expect(result).to.equal('bleep bloop');
+	});
+
+	test('reports a validation error for an invalid default value', async () => {
+		const instance = new TextPrompt({
+			input,
+			output,
+			render: () => 'foo',
+			defaultValue: 'nope',
+			validate: (value) => (value === 'nope' ? 'Invalid value' : undefined),
+		});
+		instance.prompt();
+		input.emit('keypress', '', { name: 'return' });
+		expect(instance.state).to.equal('error');
+		expect(instance.error).to.equal('Invalid value');
+	});
+
+	test('validates typed input instead of the default value', async () => {
+		const validate = vi.fn(() => undefined);
+		const instance = new TextPrompt({
+			input,
+			output,
+			render: () => 'foo',
+			defaultValue: 'bleep bloop',
+			validate,
+		});
+		const resultPromise = instance.prompt();
+		input.emit('keypress', 'x', { name: 'x' });
+		input.emit('keypress', '', { name: 'return' });
+		const result = await resultPromise;
+		expect(validate).toHaveBeenCalledWith('x');
+		expect(result).to.equal('x');
+	});
+
 	test('keeps value on finalize', async () => {
 		const instance = new TextPrompt({
 			input,
