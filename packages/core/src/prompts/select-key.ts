@@ -19,8 +19,9 @@ export default class SelectKeyPrompt<
 		const keys = this.options.map(({ value: [initial] }) => {
 			return caseSensitive ? initial : initial?.toLowerCase();
 		});
-		const cursor = Math.max(keys.indexOf(opts.initialValue), 0);
-		this.cursor = this.options[cursor]?.disabled ? 0 : cursor;
+		const valueIndex = this.options.findIndex(({ value }) => value === opts.initialValue);
+		const cursor = valueIndex === -1 ? keys.indexOf(opts.initialValue) : valueIndex;
+		this.cursor = cursor === -1 || this.options[cursor]?.disabled ? 0 : cursor;
 
 		this.on('key', (key) => {
 			if (!key) {
