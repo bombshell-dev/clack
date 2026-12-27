@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, normalize } from 'node:path';
 import type { Validate } from '@clack/core';
 import { runValidation } from '@clack/core';
 import { autocomplete } from './autocomplete.js';
@@ -66,6 +66,10 @@ export const path = (opts: PathOptions) => {
 		initialUserInput: opts.initialValue ?? opts.root ?? process.cwd(),
 		maxItems: 5,
 		completeOnTab: true,
+		// `options()` below already filters by the typed path; the default
+		// substring filter would reject its results whenever the input
+		// contains a `.` segment (e.g. `./f`) that suggestion paths omit.
+		filter: () => true,
 		validate(value) {
 			if (Array.isArray(value)) {
 				// Shouldn't ever happen since we don't enable `multiple: true`
@@ -89,21 +93,27 @@ export const path = (opts: PathOptions) => {
 				let searchPath: string;
 				// Accept both separators on every OS: Windows users type `\`
 				const hasTrailingSeparator = userInput.endsWith('/') || userInput.endsWith('\\');
+				// Collapse `.`/`..` segments (e.g. `/tmp/./f` or `./f`) so the
+				// prefix below can match the paths built with `join`, which
+				// never contain those segments.
+				const normalizedInput = normalize(userInput);
 
-				if (!existsSync(userInput)) {
-					searchPath = dirname(userInput);
+				if (!existsSync(normalizedInput)) {
+					searchPath = dirname(normalizedInput);
 				} else {
-					const stat = lstatSync(userInput);
+					const stat = lstatSync(normalizedInput);
 					if (stat.isDirectory() && (!opts.directory || hasTrailingSeparator)) {
-						searchPath = userInput;
+						searchPath = normalizedInput;
 					} else {
-						searchPath = dirname(userInput);
+						searchPath = dirname(normalizedInput);
 					}
 				}
 
 				// Strip the trailing separator so startsWith matches the directory itself among its siblings
 				const prefix =
-					userInput.length > 1 && hasTrailingSeparator ? userInput.slice(0, -1) : userInput;
+					normalizedInput.length > 1 && hasTrailingSeparator
+						? normalizedInput.slice(0, -1)
+						: normalizedInput;
 
 				const items = readdirSync(searchPath)
 					.map((item) => {
@@ -116,7 +126,10 @@ export const path = (opts: PathOptions) => {
 						};
 					})
 					.filter(
-						({ path, isDirectory }) => path.startsWith(prefix) && (isDirectory || !opts.directory)
+						({ path, isDirectory }) =>
+							// `.`/`./` means "here": every child matches, but
+							// `join('.', item)` drops the `./` prefix.
+							(prefix === '.' || path.startsWith(prefix)) && (isDirectory || !opts.directory)
 					);
 
 				return items.map((item) => ({
