@@ -35,10 +35,17 @@ function detectLocaleFormat(locale?: string): { segments: SegmentConfig[]; separ
 	const parts = fmt.formatToParts(new Date(2000, 0, 15));
 	const segments: SegmentConfig[] = [];
 	let separator = '/';
+	let literal: string | undefined;
 	for (const p of parts) {
 		if (p.type === 'literal') {
-			separator = p.value.trim() || p.value;
+			literal = p.value;
 		} else if (p.type === 'year' || p.type === 'month' || p.type === 'day') {
+			// Only text between two segments is the separator, not text after the last one,
+			// such as the " г." that bg-BG adds after the year.
+			if (literal !== undefined && segments.length > 0) {
+				separator = literal.trim() || literal;
+			}
+			literal = undefined;
 			segments.push({ type: p.type, len: p.type === 'year' ? 4 : 2 });
 		}
 	}
