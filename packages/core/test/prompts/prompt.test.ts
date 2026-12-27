@@ -516,6 +516,37 @@ describe('Prompt', () => {
 			expect(instance.error).to.equal('');
 		});
 
+		test.each([
+			{ issues: [], async: false },
+			{ issues: [{ message: '' }], async: true },
+		])('rejects failures without a usable message (async: $async)', async ({ issues, async }) => {
+			const instance = new Prompt<string>({
+				input,
+				output,
+				render: () => 'foo',
+				validate: {
+					'~standard': {
+						version: 1,
+						vendor: 'test',
+						validate(value) {
+							const result = value === 'valid' ? { value } : { issues };
+							return async ? Promise.resolve(result) : result;
+						},
+					},
+				},
+			});
+			const result = instance.prompt();
+			instance.value = 'invalid';
+			input.emit('keypress', '', { name: 'return' });
+			await waitForTick();
+			expect(instance.state).to.equal('error');
+			expect(instance.error).to.equal('Validation failed');
+
+			instance.value = 'valid';
+			input.emit('keypress', '', { name: 'return' });
+			expect(await result).to.equal('valid');
+		});
+
 		test('validates value on return', () => {
 			const instance = new Prompt<string>({
 				input,
