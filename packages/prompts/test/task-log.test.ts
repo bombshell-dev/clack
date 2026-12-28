@@ -1,3 +1,4 @@
+import { erase } from 'sisteransi';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
@@ -447,4 +448,15 @@ describe.each(['true', 'false'])('taskLog (isCI = %s)', (isCI) => {
 			expect(output.buffer).toMatchSnapshot();
 		});
 	});
+});
+
+test('taskLog does not erase anything when the output is not a TTY', () => {
+	const output = new MockWritable();
+	const log = prompts.taskLog({ title: 'foo', output });
+
+	log.message('line 0');
+	log.message('line 1');
+	log.success('done');
+
+	expect(output.buffer.join('')).not.toContain(erase.line);
 });
