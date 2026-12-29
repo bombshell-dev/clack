@@ -322,6 +322,20 @@ describe.each(['true', 'false'])('prompts - progress (isCI = %s)', (isCI) => {
 		});
 	});
 
+	describe('advance', () => {
+		test('clamps the value at zero when advancing by a negative step', () => {
+			const result = prompts.progress({ output, max: 2, size: 10 });
+			result.start();
+			expect(() => result.advance(-5)).not.toThrow();
+			result.advance(1);
+			vi.advanceTimersByTime(80);
+			// Half of the bar is active: the value went 0 -> 0 -> 1 out of 2,
+			// not 0 -> -5 -> -4.
+			expect(output.buffer.join('')).toContain('\u001b[35m━━━━━\u001b[39m');
+			result.stop();
+		});
+	});
+
 	describe('style', () => {
 		test.each(['block', 'heavy', 'light'] satisfies Array<ProgressOptions['style']>)(
 			'renders %s progressbar',

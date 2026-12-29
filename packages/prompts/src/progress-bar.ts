@@ -56,7 +56,7 @@ export function progress({
 		spin.start(drawProgress('initial', msg));
 	};
 	const advance = (step = 1, msg?: string): void => {
-		value = Math.min(max, step + value);
+		value = Math.max(0, Math.min(max, step + value));
 		spin.message(drawProgress('active', msg ?? previousMessage));
 		previousMessage = msg ?? previousMessage;
 	};
