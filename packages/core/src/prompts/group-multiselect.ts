@@ -1,6 +1,11 @@
 import Prompt, { type PromptOptions } from './prompt.js';
 
-export interface GroupMultiSelectOptions<T extends { value: any }>
+interface OptionLike {
+	value: any;
+	disabled?: boolean;
+}
+
+export interface GroupMultiSelectOptions<T extends OptionLike>
 	extends PromptOptions<T['value'][], GroupMultiSelectPrompt<T>> {
 	options: Record<string, T[]>;
 	initialValues?: T['value'][];
@@ -8,7 +13,7 @@ export interface GroupMultiSelectOptions<T extends { value: any }>
 	cursorAt?: T['value'];
 	selectableGroups?: boolean;
 }
-export default class GroupMultiSelectPrompt<T extends { value: any }> extends Prompt<T['value'][]> {
+export default class GroupMultiSelectPrompt<T extends OptionLike> extends Prompt<T['value'][]> {
 	options: (T & { group: string | boolean })[];
 	cursor = 0;
 	#selectableGroups: boolean;
@@ -24,6 +29,29 @@ export default class GroupMultiSelectPrompt<T extends { value: any }> extends Pr
 			return false;
 		}
 		return items.every((i) => value.includes(i.value));
+	}
+
+	private get _enabledOptions(): T[] {
+		return this.options.filter((option) => option.group !== true && option.disabled !== true);
+	}
+
+	private toggleAll() {
+		const enabledValues = this._enabledOptions.map((v) => v.value);
+		const value = this.value ?? [];
+		const others = value.filter((v) => !enabledValues.includes(v));
+		const allSelected = enabledValues.every((v) => value.includes(v));
+		this.value = allSelected ? others : [...others, ...enabledValues];
+	}
+
+	private toggleInvert() {
+		const value = this.value;
+		if (!value) {
+			return;
+		}
+		const enabledValues = this._enabledOptions.map((v) => v.value);
+		const others = value.filter((v) => !enabledValues.includes(v));
+		const notSelected = enabledValues.filter((v) => !value.includes(v));
+		this.value = [...others, ...notSelected];
 	}
 
 	private toggleValue() {
@@ -68,6 +96,12 @@ export default class GroupMultiSelectPrompt<T extends { value: any }> extends Pr
 		);
 
 		this.on('key', (char, key) => {
+			if (key.name === 'a') {
+				this.toggleAll();
+			}
+			if (key.name === 'i') {
+				this.toggleInvert();
+			}
 			// Treat ideographic spaces as if they were normal spaces.
 			if (key.name === undefined && char === '　') {
 				this.toggleValue();

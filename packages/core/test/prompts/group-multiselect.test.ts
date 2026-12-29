@@ -58,4 +58,59 @@ describe('GroupMultiSelectPrompt', () => {
 		instance.prompt();
 		expect(() => input.emit('keypress', ' ', { name: 'space' })).not.toThrow();
 	});
+
+	test('a toggles all options across groups, skipping disabled ones', () => {
+		const instance = new GroupMultiSelectPrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: {
+				one: [{ value: 'foo' }, { value: 'bar', disabled: true }],
+				two: [{ value: 'baz' }, { value: 'qux', disabled: true }],
+			},
+			initialValues: ['qux'],
+		});
+		instance.prompt();
+
+		input.emit('keypress', 'a', { name: 'a' });
+		expect(instance.value).toEqual(['qux', 'foo', 'baz']);
+		input.emit('keypress', 'a', { name: 'a' });
+		expect(instance.value).toEqual(['qux']);
+	});
+
+	test('i inverts the selection across groups, keeping selected disabled options', () => {
+		const instance = new GroupMultiSelectPrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: {
+				one: [{ value: 'foo' }, { value: 'bar', disabled: true }],
+				two: [{ value: 'baz' }, { value: 'qux', disabled: true }],
+			},
+			initialValues: ['foo', 'qux'],
+		});
+		instance.prompt();
+
+		input.emit('keypress', 'i', { name: 'i' });
+		expect(instance.value).toEqual(['qux', 'baz']);
+	});
+
+	test('a and i never select group headers when selectableGroups is false', () => {
+		const instance = new GroupMultiSelectPrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: {
+				one: [{ value: 'foo' }],
+				two: [{ value: 'bar' }],
+			},
+			selectableGroups: false,
+		});
+		instance.prompt();
+
+		input.emit('keypress', 'a', { name: 'a' });
+		expect(instance.value).toEqual(['foo', 'bar']);
+		input.emit('keypress', 'i', { name: 'i' });
+		expect(instance.value).toEqual([]);
+	});
 });
