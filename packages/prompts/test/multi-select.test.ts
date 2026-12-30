@@ -566,4 +566,144 @@ describe.each(['true', 'false'])('multiselect (isCI = %s)', (isCI) => {
 		expect(value).toEqual(['opt1', 'opt0']);
 		expectTypeOf(value).toEqualTypeOf<('opt0' | 'opt1')[] | typeof prompts.CANCEL_SYMBOL>();
 	});
+
+	test('supports custom validate function returning a string error', async () => {
+		const result = prompts.multiselect({
+			message: 'Choose features',
+			options: [{ value: 'million' }, { value: 'react' }],
+			validate(values) {
+				if (values?.includes('million') && !values.includes('react')) {
+					return 'You need react to use million';
+				}
+			},
+			input,
+			output,
+		});
+
+		// Select 'million' only and try submitting -> fails custom validation
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+		// Move down, also select 'react', and submit -> succeeds
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		const value = await result;
+
+		expect(value).toEqual(['million', 'react']);
+		expect(output.buffer.join('')).toContain('You need react to use million');
+	});
+
+	test('supports custom validate function returning an Error', async () => {
+		const result = prompts.multiselect({
+			message: 'Choose at least two',
+			options: [{ value: 'opt0' }, { value: 'opt1' }],
+			validate(values) {
+				if (!values || values.length < 2) {
+					return new Error('Select at least two options');
+				}
+			},
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		const value = await result;
+
+		expect(value).toEqual(['opt0', 'opt1']);
+		expect(output.buffer.join('')).toContain('Select at least two options');
+	});
+
+	test('runs custom validate on empty selection when required = false', async () => {
+		const validate = vi.fn((values: string[] | undefined) => {
+			if (!values || values.length === 0) {
+				return 'Custom empty error';
+			}
+		});
+		const result = prompts.multiselect({
+			message: 'Choose',
+			options: [{ value: 'opt0' }, { value: 'opt1' }],
+			required: false,
+			validate,
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		const value = await result;
+
+		expect(value).toEqual(['opt0']);
+		expect(validate).toHaveBeenCalledWith([]);
+		expect(validate).toHaveBeenCalledWith(['opt0']);
+		expect(output.buffer.join('')).toContain('Custom empty error');
+	});
+
+	test('displays a validating message with async validate function', async () => {
+		const result = prompts.multiselect({
+			message: 'Choose',
+			options: [{ value: 'opt0' }, { value: 'opt1' }],
+			validate: async (values) => {
+				await new Promise((resolve) => setTimeout(resolve, 10));
+				return values && values.length < 2 ? 'Need at least two' : undefined;
+			},
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+		await new Promise((resolve) => setTimeout(resolve, 25));
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		const value = await result;
+
+		expect(value).toEqual(['opt0', 'opt1']);
+		const rendered = output.buffer.join('');
+		expect(rendered).toContain('Validating...');
+		expect(rendered).toContain('Need at least two');
+	});
+
+	test('supports Standard Schema validator in validate option', async () => {
+		const schema = {
+			'~standard': {
+				version: 1 as const,
+				vendor: 'test',
+				validate(val: unknown) {
+					if (Array.isArray(val) && val.includes('opt1')) {
+						return { value: val };
+					}
+					return { issues: [{ message: 'opt1 must be selected' }] };
+				},
+			},
+		};
+
+		const result = prompts.multiselect({
+			message: 'Choose',
+			options: [{ value: 'opt0' }, { value: 'opt1' }],
+			validate: schema,
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		const value = await result;
+
+		expect(value).toEqual(['opt0', 'opt1']);
+		expect(output.buffer.join('')).toContain('opt1 must be selected');
+	});
 });
