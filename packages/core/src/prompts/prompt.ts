@@ -233,6 +233,7 @@ export default class Prompt<TValue> {
 	}
 
 	protected _clearUserInput(): void {
+		this.rl?.write(null, { ctrl: true, name: 'e' });
 		this.rl?.write(null, { ctrl: true, name: 'u' });
 		this._setUserInput('');
 	}
@@ -287,6 +288,11 @@ export default class Prompt<TValue> {
 					this.error = problem instanceof Error ? problem.message : problem;
 					this.state = 'error';
 					this.rl?.write(this.userInput);
+					if (this._track && this.rl) {
+						while (this.rl.cursor > this._cursor) {
+							this.rl.write(null, { name: 'left' });
+						}
+					}
 				}
 			}
 			if (this.state !== 'error') {

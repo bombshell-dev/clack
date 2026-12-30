@@ -27,6 +27,21 @@ describe.each(['true', 'false'])('text (isCI = %s)', (isCI) => {
 		updateSettings({ withGuide: true });
 	});
 
+	test('regression: edits at the previous cursor after validation fails', async () => {
+		const result = prompts.text({
+			message: 'Value',
+			input,
+			output,
+			validate: (value) => (value?.length === 6 ? undefined : 'Enter six characters'),
+		});
+		for (const char of 'hello') input.emit('keypress', char, { name: char });
+		for (let i = 0; i < 3; i++) input.emit('keypress', undefined, { name: 'left' });
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', 'X', { name: 'x' });
+		input.emit('keypress', '', { name: 'return' });
+		expect(await result).toBe('heXllo');
+	});
+
 	test('renders message', async () => {
 		const result = prompts.text({
 			message: 'foo',
