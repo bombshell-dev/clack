@@ -32,6 +32,37 @@ describe.each(['true', 'false'])('date (isCI = %s)', (isCI) => {
 		updateSettings({ withGuide: true });
 	});
 
+	test('regression: an invalid edit cannot bypass the maximum date with a default', async () => {
+		const result = prompts.date({
+			message: 'Pick a date',
+			format: 'MDY',
+			defaultValue: d('2025-01-15'),
+			maxDate: d('2025-02-15'),
+			input,
+			output,
+		});
+		for (const char of '0231') input.emit('keypress', char, { name: char });
+		input.emit('keypress', undefined, { name: 'return' });
+		input.emit('keypress', 'escape', { name: 'escape' });
+		expect(prompts.isCancel(await result)).toBe(true);
+	});
+
+	test('validates the clamped date before returning it', async () => {
+		const validate = vi.fn(() => undefined);
+		const result = prompts.date({
+			message: 'Pick a date',
+			format: 'MDY',
+			defaultValue: d('2025-01-15'),
+			validate,
+			input,
+			output,
+		});
+		for (const char of '0231') input.emit('keypress', char, { name: char });
+		input.emit('keypress', undefined, { name: 'return' });
+		expect(await result).toEqual(d('2025-02-28'));
+		expect(validate).toHaveBeenCalledWith(d('2025-02-28'));
+	});
+
 	test('renders message', async () => {
 		const result = prompts.date({
 			message: 'Pick a date',

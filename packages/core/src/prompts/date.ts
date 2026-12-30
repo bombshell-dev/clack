@@ -203,7 +203,13 @@ export default class DatePrompt extends Prompt<Date> {
 		this.#refresh();
 
 		this.on('cursor', (key) => this.#onCursor(key));
-		this.on('key', (char, key) => this.#onKey(char, key));
+		this.on('key', (char, key) => {
+			this.#onKey(char, key);
+			// Validate the date that submission will return, including a clamped day or fallback.
+			if (key?.name === 'return' && opts.defaultValue && !this.value) {
+				this.#onFinalize(opts);
+			}
+		});
 		this.on('finalize', () => this.#onFinalize(opts));
 	}
 
