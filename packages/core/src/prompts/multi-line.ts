@@ -18,11 +18,13 @@ export interface MultiLineOptions extends PromptOptions<string, MultiLinePrompt>
 	placeholder?: string;
 	defaultValue?: string;
 	showSubmit?: boolean;
+	submitOnEnter?: boolean;
 }
 
 export default class MultiLinePrompt extends Prompt<string> {
 	#lastKeyWasReturn = false;
 	#showSubmit: boolean;
+	#submitOnEnter: boolean;
 	public focused: 'editor' | 'submit' = 'editor';
 
 	get userInputWithCursor() {
@@ -70,7 +72,15 @@ export default class MultiLinePrompt extends Prompt<string> {
 		}
 	}
 
-	protected override _shouldSubmit(_char: string | undefined, _key: Key): boolean {
+	protected override _shouldSubmit(_char: string | undefined, key: Key): boolean {
+		if (this.#submitOnEnter) {
+			if (!key.meta) {
+				return true;
+			}
+			this.#insertAtCursor('\n');
+			this._cursor++;
+			return false;
+		}
 		if (this.#showSubmit) {
 			if (this.focused === 'submit') {
 				return true;
@@ -112,6 +122,7 @@ export default class MultiLinePrompt extends Prompt<string> {
 		}
 
 		this.#showSubmit = opts.showSubmit ?? false;
+		this.#submitOnEnter = opts.submitOnEnter ?? false;
 
 		this.on('key', (char, key) => {
 			if (key?.name && cursorActions.has(key.name as CursorAction)) {

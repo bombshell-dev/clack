@@ -300,4 +300,23 @@ describe.each(['true', 'false'])('multiline (isCI = %s)', (isCI) => {
 		expect(value).toBe('xy');
 		expect(output.buffer).toMatchSnapshot();
 	});
+
+	test('submits on a single enter with submitOnEnter', async () => {
+		const result = prompts.multiline({
+			message: 'foo',
+			input,
+			output,
+			submitOnEnter: true,
+		});
+
+		input.emit('keypress', 'x', { name: 'x' });
+		input.emit('keypress', undefined, { name: 'return', meta: true });
+		input.emit('keypress', 'y', { name: 'y' });
+		input.emit('keypress', '', { name: 'return' });
+
+		const value = await result;
+
+		expect(value).toBe('x\ny');
+		expect(output.buffer).toMatchSnapshot();
+	});
 });
