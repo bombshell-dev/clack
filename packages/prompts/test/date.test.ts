@@ -32,7 +32,7 @@ describe.each(['true', 'false'])('date (isCI = %s)', (isCI) => {
 		updateSettings({ withGuide: true });
 	});
 
-	test('regression: an invalid edit cannot bypass the maximum date with a default', async () => {
+	test('an invalid edit cannot bypass the maximum date with a default', async () => {
 		const result = prompts.date({
 			message: 'Pick a date',
 			format: 'MDY',
