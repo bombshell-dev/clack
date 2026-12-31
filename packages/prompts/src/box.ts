@@ -15,6 +15,7 @@ import {
 	S_CORNER_BOTTOM_RIGHT,
 	S_CORNER_TOP_LEFT,
 	S_CORNER_TOP_RIGHT,
+	truncateToWidth,
 } from './common.js';
 
 /**
@@ -163,7 +164,7 @@ export const box = (message = '', title = '', opts?: BoxOptions) => {
 	const innerWidth = boxWidth - borderTotalWidth;
 	const maxTitleLength = innerWidth - titlePadding * 2;
 	const truncatedTitle =
-		titleWidth > maxTitleLength ? `${title.slice(0, maxTitleLength - 3)}...` : title;
+		titleWidth > maxTitleLength ? truncateToWidth(title, maxTitleLength) : title;
 	const [titlePaddingLeft, titlePaddingRight] = getPaddingForLine(
 		stringWidth(truncatedTitle),
 		innerWidth,

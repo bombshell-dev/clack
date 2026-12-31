@@ -2,6 +2,7 @@ import type { Readable, Writable } from 'node:stream';
 import { styleText } from 'node:util';
 import type { State } from '@clack/core';
 import { wrapTextWithPrefix } from '@clack/core';
+import stringWidth from 'fast-string-width';
 import isUnicodeSupported from 'is-unicode-supported';
 
 export const unicode = isUnicodeSupported();
@@ -89,4 +90,27 @@ export function formatInstructionFooter(
 		footerLines.push(styleText('cyan', S_BAR_END));
 	}
 	return footerLines;
+}
+
+const ELLIPSIS = '...';
+
+/**
+ * Shortens text to at most `maxWidth` terminal columns, including the trailing `...`.
+ * Expects text that is wider than `maxWidth`.
+ */
+export function truncateToWidth(text: string, maxWidth: number): string {
+	const target = maxWidth - ELLIPSIS.length;
+	if (target <= 0) {
+		return ELLIPSIS.slice(0, Math.max(maxWidth, 0));
+	}
+	let result = '';
+	let width = 0;
+	for (const { segment } of new Intl.Segmenter().segment(text)) {
+		width += stringWidth(segment);
+		if (width > target) {
+			break;
+		}
+		result += segment;
+	}
+	return `${result}${ELLIPSIS}`;
 }
