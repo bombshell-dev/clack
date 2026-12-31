@@ -27,7 +27,7 @@ describe.each(['true', 'false'])('password (isCI = %s)', (isCI) => {
 		updateSettings({ withGuide: true });
 	});
 
-	test('regression: edits at the previous cursor after validation fails', async () => {
+	test('edits at the previous cursor after validation fails', async () => {
 		const result = prompts.password({
 			message: 'Value',
 			input,
