@@ -201,6 +201,31 @@ describe('MultiLinePrompt', () => {
 			expect(result).to.equal('x');
 		});
 
+		test('return inserts a newline after failed validation', async () => {
+			const validate = vi.fn((value?: string) => (value?.includes('y') ? undefined : 'Add y'));
+			const instance = new MultiLinePrompt({
+				input,
+				output,
+				render: () => 'foo',
+				initialValue: 'x\n',
+				validate,
+			});
+			const resultPromise = instance.prompt();
+			input.emit('keypress', '', { name: 'return' });
+			input.emit('keypress', '', { name: 'return' });
+			expect(instance.state).to.equal('error');
+
+			input.emit('keypress', '', { name: 'return' });
+			expect(instance.userInput).to.equal('x\n\n');
+			expect(instance.cursor).to.equal(3);
+			expect(validate).toHaveBeenCalledTimes(1);
+
+			input.emit('keypress', 'y', { name: 'y' });
+			input.emit('keypress', '', { name: 'return' });
+			input.emit('keypress', '', { name: 'return' });
+			expect(await resultPromise).to.equal('x\n\ny');
+		});
+
 		test('double return inserts when showSubmit is true', async () => {
 			const instance = new MultiLinePrompt({
 				input,
