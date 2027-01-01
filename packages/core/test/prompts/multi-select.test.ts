@@ -162,7 +162,7 @@ describe('MultiSelectPrompt', () => {
 			{ options: [], initialValues: [] },
 			{ options: [{ value: 'foo', disabled: true }], initialValues: [] },
 			{ options: [{ value: 'foo', disabled: true }], initialValues: ['foo'] },
-		])('ignores space when no option is enabled (%o)', ({ options, initialValues }) => {
+		])('does not toggle when no option is enabled (%o)', async ({ options, initialValues }) => {
 			const instance = new MultiSelectPrompt({
 				input,
 				output,
@@ -170,12 +170,15 @@ describe('MultiSelectPrompt', () => {
 				options,
 				initialValues,
 			});
-			instance.prompt();
+			const promise = instance.prompt();
 
 			input.emit('keypress', ' ', { name: 'space' });
 			expect(instance.value).toEqual(initialValues);
 			input.emit('keypress', '　', { sequence: '\u3000' });
 			expect(instance.value).toEqual(initialValues);
+
+			input.emit('keypress', undefined, { name: 'return' });
+			expect(await promise).toEqual(initialValues);
 		});
 
 		test('disabled options are skipped', () => {

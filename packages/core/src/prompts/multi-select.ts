@@ -17,6 +17,10 @@ export default class MultiSelectPrompt<T extends OptionLike> extends Prompt<T['v
 	options: readonly T[];
 	cursor = 0;
 
+	private get _value(): T['value'] {
+		return this.options[this.cursor]?.value;
+	}
+
 	private get _enabledOptions(): T[] {
 		return this.options.filter((option) => option.disabled !== true);
 	}
@@ -45,10 +49,13 @@ export default class MultiSelectPrompt<T extends OptionLike> extends Prompt<T['v
 		if (!option || option.disabled) {
 			return;
 		}
-		const value = this.value ?? [];
-		this.value = value.includes(option.value)
-			? value.filter((v) => v !== option.value)
-			: [...value, option.value];
+		if (this.value === undefined) {
+			this.value = [];
+		}
+		const selected = this.value.includes(this._value);
+		this.value = selected
+			? this.value.filter((value) => value !== this._value)
+			: [...this.value, this._value];
 	}
 
 	constructor(opts: MultiSelectOptions<T>) {
