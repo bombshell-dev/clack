@@ -38,6 +38,82 @@ exports[`date (isCI = false) > defaultValue used when empty submit 1`] = `
 ]
 `;
 
+exports[`date (isCI = false) > maxDate shows error when a clamped day is after max 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  Pick a date
+[36m│[39m  [7m01[27m[90m/[39m15[90m/[39m2025
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  [7m00[27m[90m/[39m15[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m15[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m03[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[33m▲[39m  Pick a date
+[33m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m
+[33m└[39m  [33mDate must be on or before 2025-02-15[39m
+",
+]
+`;
+
+exports[`date (isCI = false) > maxDate shows error when a clamped day is after max without a default 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  Pick a date
+[36m│[39m  [7m01[27m[90m/[39m15[90m/[39m2025
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  [7m00[27m[90m/[39m15[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m15[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m03[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[33m▲[39m  Pick a date
+[33m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m
+[33m└[39m  [33mDate must be on or before 2025-02-15[39m
+",
+]
+`;
+
 exports[`date (isCI = false) > renders initial value 1`] = `
 [
   "<cursor.hide>",
@@ -210,6 +286,82 @@ exports[`date (isCI = true) > defaultValue used when empty submit 1`] = `
   "
 ",
   "<cursor.show>",
+]
+`;
+
+exports[`date (isCI = true) > maxDate shows error when a clamped day is after max 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  Pick a date
+[36m│[39m  [7m01[27m[90m/[39m15[90m/[39m2025
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  [7m00[27m[90m/[39m15[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m15[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m03[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[33m▲[39m  Pick a date
+[33m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m
+[33m└[39m  [33mDate must be on or before 2025-02-15[39m
+",
+]
+`;
+
+exports[`date (isCI = true) > maxDate shows error when a clamped day is after max without a default 1`] = `
+[
+  "<cursor.hide>",
+  "[90m│[39m
+[36m◆[39m  Pick a date
+[36m│[39m  [7m01[27m[90m/[39m15[90m/[39m2025
+[36m└[39m
+",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  [7m00[27m[90m/[39m15[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m15[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m[7m03[27m[90m/[39m2025",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=2>",
+  "<erase.line><cursor.left count=1>",
+  "[36m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m",
+  "<cursor.down count=2>",
+  "<cursor.backward count=999><cursor.up count=4>",
+  "<cursor.down count=1>",
+  "<erase.down>",
+  "[33m▲[39m  Pick a date
+[33m│[39m  02[90m/[39m28[90m/[39m[7m2025[27m
+[33m└[39m  [33mDate must be on or before 2025-02-15[39m
+",
 ]
 `;
 

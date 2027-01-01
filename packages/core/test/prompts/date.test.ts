@@ -267,6 +267,80 @@ describe('DatePrompt', () => {
 		expect((result as Date).toISOString().slice(0, 10)).to.equal('2025-06-15');
 	});
 
+	test('clamps the day once the date is complete', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'MDY',
+			initialValue: d('2025-01-15'),
+		});
+		instance.prompt();
+		for (const char of '0231') input.emit('keypress', char, { name: char });
+		expect(instance.value).to.deep.equal(d('2025-02-28'));
+	});
+
+	test('clamps the day when up/down changes the month', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'MDY',
+			initialValue: d('2025-01-31'),
+		});
+		instance.prompt();
+		input.emit('keypress', undefined, { name: 'up' });
+		expect(instance.value).to.deep.equal(d('2025-02-28'));
+	});
+
+	test('does not clamp the day while the year is incomplete', () => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'MDY',
+			initialValue: d('2024-02-29'),
+		});
+		instance.prompt();
+		input.emit('keypress', undefined, { name: 'right' });
+		input.emit('keypress', undefined, { name: 'right' });
+		for (const char of '202') input.emit('keypress', char, { name: char });
+		expect(instance.segmentValues.day).to.equal('29');
+	});
+
+	test('validates the clamped date', () => {
+		const validate = vi.fn(() => 'too late');
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'MDY',
+			initialValue: d('2025-01-15'),
+			validate,
+		});
+		instance.prompt();
+		for (const char of '0231') input.emit('keypress', char, { name: char });
+		input.emit('keypress', undefined, { name: 'return' });
+		expect(validate).toHaveBeenCalledExactlyOnceWith(d('2025-02-28'));
+		expect(instance.state).to.equal('error');
+	});
+
+	test('validates the default when the date is incomplete', () => {
+		const validate = vi.fn(() => undefined);
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'MDY',
+			defaultValue: d('2025-01-15'),
+			validate,
+		});
+		instance.prompt();
+		input.emit('keypress', '\x7f', { name: 'backspace' });
+		input.emit('keypress', undefined, { name: 'return' });
+		expect(validate).toHaveBeenCalledExactlyOnceWith(d('2025-01-15'));
+	});
+
 	test('supports MDY format', () => {
 		const instance = new DatePrompt({
 			input,
