@@ -45,6 +45,10 @@ export default class MultiSelectPrompt<T extends OptionLike> extends Prompt<T['v
 	}
 
 	private toggleValue() {
+		const option = this.options[this.cursor];
+		if (!option || option.disabled) {
+			return;
+		}
 		if (this.value === undefined) {
 			this.value = [];
 		}
