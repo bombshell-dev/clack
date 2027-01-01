@@ -54,24 +54,13 @@ const trimLines = (
 ) => {
 	let lineCount = initialLineCount;
 	let removals = 0;
-	if (fromEnd) {
-		for (let i = endIndex - 1; i >= startIndex; i--) {
-			const group = groups[i];
-			if (group) {
-				lineCount -= group.length;
-			}
-			removals++;
-			if (lineCount <= maxLines) break;
-		}
-	} else {
-		for (let i = startIndex; i < endIndex; i++) {
-			const group = groups[i];
-			if (group) {
-				lineCount -= group.length;
-			}
-			removals++;
-			if (lineCount <= maxLines) break;
-		}
+	const start = fromEnd ? endIndex - 1 : startIndex;
+	const step = fromEnd ? -1 : 1;
+	for (let offset = 0; offset < endIndex - startIndex; offset++) {
+		const group = groups[start + offset * step];
+		if (group) lineCount -= group.length;
+		removals++;
+		if (lineCount <= maxLines) break;
 	}
 	return { lineCount, removals };
 };
