@@ -54,12 +54,8 @@ const trimLines = (
 ) => {
 	let lineCount = initialLineCount;
 	let removals = 0;
-	let start = startIndex;
-	let step = 1;
-	if (fromEnd) {
-		start = endIndex - 1;
-		step = -1;
-	}
+	const start = fromEnd ? endIndex - 1 : startIndex;
+	const step = fromEnd ? -1 : 1;
 	for (let offset = 0; offset < endIndex - startIndex; offset++) {
 		const group = groups[start + offset * step];
 		if (group) lineCount -= group.length;
