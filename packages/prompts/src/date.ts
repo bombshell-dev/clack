@@ -81,7 +81,6 @@ export const date = (opts: DateOptions) => {
 		...opts,
 		validate(value: Date | undefined) {
 			if (value === undefined) {
-				if (opts.defaultValue !== undefined) return undefined;
 				if (validate) return runValidation(validate, value);
 				return settings.date.messages.required;
 			}

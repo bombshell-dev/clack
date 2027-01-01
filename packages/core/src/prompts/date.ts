@@ -1,5 +1,6 @@
 import type { Key } from 'node:readline';
 import { settings } from '../utils/settings.js';
+import { validateWithDefault } from '../utils/validation.js';
 import Prompt, { type PromptOptions } from './prompt.js';
 
 interface SegmentConfig {
@@ -172,6 +173,12 @@ export default class DatePrompt extends Prompt<Date> {
 	}
 
 	#refresh() {
+		// A complete date never keeps a day its month lacks, so the value is always the date shown.
+		const parts = this.#segmentValues;
+		const { year, month, day } = parse(parts);
+		if (!parts.year.includes('_') && year && month && day > daysInMonth(year, month)) {
+			parts.day = String(daysInMonth(year, month)).padStart(2, '0');
+		}
 		this._setUserInput(this.#format(this.#segmentValues));
 		this._setValue(toDate(this.#segmentValues) ?? undefined);
 	}
@@ -194,7 +201,14 @@ export default class DatePrompt extends Prompt<Date> {
 
 		const initialDisplay = segments.map((s) => segmentValues[s.type]).join(sep);
 
-		super({ ...opts, initialUserInput: initialDisplay }, false);
+		super(
+			{
+				...opts,
+				initialUserInput: initialDisplay,
+				validate: validateWithDefault(opts.validate, opts.defaultValue),
+			},
+			false
+		);
 		this.#segments = segments;
 		this.#separator = sep;
 		this.#segmentValues = segmentValues;
@@ -204,7 +218,9 @@ export default class DatePrompt extends Prompt<Date> {
 
 		this.on('cursor', (key) => this.#onCursor(key));
 		this.on('key', (char, key) => this.#onKey(char, key));
-		this.on('finalize', () => this.#onFinalize(opts));
+		this.on('finalize', () => {
+			this.value ??= opts.defaultValue;
+		});
 	}
 
 	#seg(): { segment: SegmentConfig; index: number } | undefined {
@@ -384,18 +400,6 @@ export default class DatePrompt extends Prompt<Date> {
 			this.inlineError = '';
 
 			this.#segmentValues[segment.type] = newVal;
-
-			// Clamp only when the current segment is fully entered
-			const parsed = !newVal.includes('_') ? validParts(this.#segmentValues) : undefined;
-			if (parsed) {
-				const { year, month } = parsed;
-				const maxDay = daysInMonth(year, month);
-				this.#segmentValues = {
-					year: String(Math.max(0, Math.min(9999, year))).padStart(4, '0'),
-					month: String(Math.max(1, Math.min(12, month))).padStart(2, '0'),
-					day: String(Math.max(1, Math.min(maxDay, parsed.day))).padStart(2, '0'),
-				};
-			}
 			this.#refresh();
 
 			// Advance cursor
@@ -424,17 +428,5 @@ export default class DatePrompt extends Prompt<Date> {
 			return settings.date.messages.invalidDay(31, 'any month');
 		}
 		return undefined;
-	}
-
-	#onFinalize(opts: DateOptions) {
-		const { year, month, day } = parse(this.#segmentValues);
-		if (year && month && day) {
-			const maxDay = daysInMonth(year, month);
-			this.#segmentValues = {
-				...this.#segmentValues,
-				day: String(Math.min(day, maxDay)).padStart(2, '0'),
-			};
-		}
-		this.value = toDate(this.#segmentValues) ?? opts.defaultValue ?? undefined;
 	}
 }

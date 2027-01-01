@@ -208,4 +208,37 @@ describe.each(['true', 'false'])('date (isCI = %s)', (isCI) => {
 		const value = await result;
 		expect(prompts.isCancel(value)).toBe(true);
 	});
+
+	test('maxDate shows error when a clamped day is after max', () => {
+		prompts.date({
+			message: 'Pick a date',
+			format: 'MDY',
+			defaultValue: d('2025-01-15'),
+			maxDate: d('2025-02-15'),
+			input,
+			output,
+		});
+
+		for (const char of '0231') input.emit('keypress', char, { name: char });
+		input.emit('keypress', undefined, { name: 'return' });
+
+		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test('maxDate shows error when a clamped day is after max without a default', () => {
+		prompts.date({
+			message: 'Pick a date',
+			format: 'MDY',
+			initialValue: d('2025-01-15'),
+			maxDate: d('2025-02-15'),
+			validate: () => undefined,
+			input,
+			output,
+		});
+
+		for (const char of '0231') input.emit('keypress', char, { name: char });
+		input.emit('keypress', undefined, { name: 'return' });
+
+		expect(output.buffer).toMatchSnapshot();
+	});
 });

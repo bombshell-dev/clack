@@ -44,10 +44,10 @@ export type Validate<TValue> =
  * Without this, pressing Enter on an empty prompt validates `undefined`
  * (or `''`) even though the default value is what gets returned.
  */
-export function validateWithDefault(
-	validate: Validate<string> | undefined,
-	defaultValue: string | undefined
-): Validate<string> | undefined {
+export function validateWithDefault<TValue>(
+	validate: Validate<TValue> | undefined,
+	defaultValue: TValue | undefined
+): Validate<TValue> | undefined {
 	if (!validate || defaultValue === undefined) {
 		return validate;
 	}
