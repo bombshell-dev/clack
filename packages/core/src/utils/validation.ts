@@ -38,6 +38,10 @@ export type Validate<TValue> =
 	| ((value: TValue | undefined) => MaybePromise<string | Error | undefined>)
 	| StandardSchemaV1<TValue | undefined, unknown>;
 
+function getValidationMessage(result: StandardSchemaV1.Result<unknown>): string | undefined {
+	return result.issues ? result.issues.at(0)?.message || 'Validation failed' : undefined;
+}
+
 /**
  * Wraps a `validate` option so that an empty value is validated as the
  * prompt's `defaultValue`, which is the value that will be submitted.
@@ -67,9 +71,9 @@ export function runValidation<TValue>(
 	if ('~standard' in validate) {
 		const result = validate['~standard'].validate(value);
 		if (result instanceof Promise) {
-			return result.then((res) => res.issues?.at(0)?.message);
+			return result.then(getValidationMessage);
 		}
-		return result.issues?.at(0)?.message;
+		return getValidationMessage(result);
 	}
 	return validate(value);
 }
