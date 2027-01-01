@@ -216,6 +216,12 @@ The `examples/` directory contains sample projects that demonstrate how to use C
 
 ### Testing Your Changes
 
+The root `pnpm test` script enables colors. If you run Vitest directly and pipe its output, set `FORCE_COLOR=1` to keep the colors in the test report.
+
+```bash
+FORCE_COLOR=1 pnpm --filter @clack/prompts exec vitest run test/log.test.ts
+```
+
 For testing changes to the core functionality:
 
 1. **Use the examples**:
