@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join, sep } from 'node:path';
 import type { Validate } from '@clack/core';
 import { runValidation } from '@clack/core';
 import { autocomplete } from './autocomplete.js';
@@ -86,42 +86,26 @@ export const path = (opts: PathOptions) => {
 			}
 
 			try {
-				let searchPath: string;
-				// Accept both separators on every OS: Windows users type `\`
-				const hasTrailingSeparator = userInput.endsWith('/') || userInput.endsWith('\\');
-
-				if (!existsSync(userInput)) {
-					searchPath = dirname(userInput);
-				} else {
-					const stat = lstatSync(userInput);
-					if (stat.isDirectory() && (!opts.directory || hasTrailingSeparator)) {
-						searchPath = userInput;
-					} else {
-						searchPath = dirname(userInput);
-					}
+				const trailing = userInput.endsWith('/') || userInput.endsWith(sep);
+				const directory = existsSync(userInput) && lstatSync(userInput).isDirectory();
+				if (trailing && !directory) return [];
+				const listChildren = directory && (!opts.directory || trailing);
+				const name = basename(userInput);
+				if (directory && !listChildren && (name === '.' || name === '..')) {
+					return [{ value: userInput }];
 				}
 
-				// Strip the trailing separator so startsWith matches the directory itself among its siblings
+				const searchPath = listChildren ? userInput : dirname(userInput);
+				const fragment = listChildren ? '' : name;
+				// Keep the spelling the user typed so autocomplete can match the full input.
 				const prefix =
-					userInput.length > 1 && hasTrailingSeparator ? userInput.slice(0, -1) : userInput;
-
-				const items = readdirSync(searchPath)
-					.map((item) => {
-						const path = join(searchPath, item);
-						const stats = lstatSync(path);
-						return {
-							name: item,
-							path,
-							isDirectory: stats.isDirectory(),
-						};
-					})
-					.filter(
-						({ path, isDirectory }) => path.startsWith(prefix) && (isDirectory || !opts.directory)
-					);
-
-				return items.map((item) => ({
-					value: item.path,
-				}));
+					listChildren && !trailing
+						? userInput + sep
+						: userInput.slice(0, userInput.length - fragment.length);
+				return readdirSync(searchPath)
+					.filter((item) => item.startsWith(fragment))
+					.filter((item) => !opts.directory || lstatSync(join(searchPath, item)).isDirectory())
+					.map((item) => ({ value: prefix + item }));
 			} catch (_e) {
 				return [];
 			}
