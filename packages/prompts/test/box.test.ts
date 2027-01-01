@@ -1,5 +1,6 @@
 import { styleText } from 'node:util';
 import { updateSettings } from '@clack/core';
+import stringWidth from 'fast-string-width';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
@@ -129,6 +130,18 @@ describe.each(['true', 'false'])('box (isCI = %s)', (isCI) => {
 		});
 
 		expect(output.buffer).toMatchSnapshot();
+	});
+
+	test.each([
+		['wide characters', '日本語のとても長いタイトル', 0.2, '日本語...'],
+		['emoji sequences', '👨‍👩‍👧'.repeat(10), 0.2, '👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧...'],
+		['no room for the ellipsis', 'Title', 0.1, '..'],
+	])('truncates titles by display width (%s)', (_name, title, width, expected) => {
+		prompts.box('message', title, { input, output, width });
+
+		const lines = output.buffer.join('').trimEnd().split('\n');
+		expect(lines[0]).toContain(`─${expected}─`);
+		expect(new Set(lines.map((line) => stringWidth(line))).size).toBe(1);
 	});
 
 	test('cannot have width larger than 100%', () => {
