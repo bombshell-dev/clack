@@ -48,6 +48,22 @@ describe('DatePrompt', () => {
 		expect(instance.value?.toISOString().slice(0, 10)).to.equal('2025-01-15');
 	});
 
+	test('initial value in a year below 100 keeps its year', () => {
+		const early = new Date(Date.UTC(2000, 0, 15));
+		early.setUTCFullYear(99);
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'YMD',
+			initialValue: early,
+		});
+		instance.prompt();
+		expect(instance.userInput).to.equal('0099/01/15');
+		expect(instance.value?.getUTCFullYear()).to.equal(99);
+		expect(instance.value?.toISOString().slice(0, 10)).to.equal('0099-01-15');
+	});
+
 	test('left/right navigates between segments', () => {
 		const instance = new DatePrompt({
 			input,
