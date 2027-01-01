@@ -294,6 +294,42 @@ describe.each(['true', 'false'])('text (isCI = %s)', (isCI) => {
 		expect(value).toBe('/tmp/foo');
 	});
 
+	test('suggests matches when the input contains a ./ segment', async () => {
+		const result = prompts.path({
+			message: 'foo',
+			initialValue: '/tmp/./f',
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'return' });
+		// cancel instead of hanging if return did not submit
+		input.emit('keypress', '', { name: 'escape' });
+
+		expect(await result).toBe('/tmp/foo');
+	});
+
+	test('suggests matches for a relative ./ input', async () => {
+		const cwd = process.cwd();
+		process.chdir('/tmp');
+		try {
+			const result = prompts.path({
+				message: 'foo',
+				initialValue: './f',
+				input,
+				output,
+			});
+
+			input.emit('keypress', '', { name: 'return' });
+			// cancel instead of hanging if return did not submit
+			input.emit('keypress', '', { name: 'escape' });
+
+			expect(await result).toBe('foo');
+		} finally {
+			process.chdir(cwd);
+		}
+	});
+
 	test('default mode allows selecting files', async () => {
 		const result = prompts.path({
 			message: 'foo',
