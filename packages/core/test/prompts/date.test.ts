@@ -66,6 +66,26 @@ describe('DatePrompt', () => {
 		expect(instance.segmentCursor).to.deep.equal({ segmentIndex: 1, positionInSegment: 0 });
 	});
 
+	test.each([
+		[false, '2025-01-05'],
+		[true, '2025-05-01'],
+	] as const)('clears a pending digit on Tab (shift: %s)', async (shift, expected) => {
+		const instance = new DatePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			format: 'MDY',
+			initialValue: d('2025-06-20'),
+		});
+		const result = instance.prompt();
+		if (shift) input.emit('keypress', undefined, { name: 'right' });
+		input.emit('keypress', '1', { name: '1' });
+		input.emit('keypress', undefined, { name: 'tab', shift });
+		input.emit('keypress', '5', { name: '5' });
+		input.emit('keypress', undefined, { name: 'return' });
+		expect(await result).toEqual(d(expected));
+	});
+
 	test('up/down increments and decrements segment', () => {
 		const instance = new DatePrompt({
 			input,

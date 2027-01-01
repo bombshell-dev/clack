@@ -322,6 +322,7 @@ export default class DatePrompt extends Prompt<Date> {
 			const dir = key.shift ? -1 : 1;
 			const next = ctx.index + dir;
 			if (next >= 0 && next < this.#segments.length) {
+				this.#pendingTensDigit = null;
 				this.#cursor.segmentIndex = next;
 				this.#cursor.positionInSegment = 0;
 				this.#segmentSelected = true;
