@@ -32,7 +32,8 @@ export const stream = {
 		let lineWidth = 3;
 		for await (let chunk of iterable) {
 			// Only the text before the first newline has to fit on the current line
-			const firstLine = chunk.split('\n', 1)[0] ?? '';
+			const newlineIndex = chunk.indexOf('\n');
+			const firstLine = newlineIndex === -1 ? chunk : chunk.slice(0, newlineIndex);
 			const firstText = strip(firstLine);
 			if (firstText !== '' && lineWidth + firstText.length >= getColumns(process.stdout)) {
 				if (chunk !== firstLine && firstText.trim() === '') {
