@@ -79,9 +79,8 @@ export default class MultiLinePrompt extends Prompt<string> {
 			this._cursor++;
 			return false;
 		}
-		const wasReturn = this.#lastKeyWasReturn;
-		this.#lastKeyWasReturn = true;
-		if (wasReturn && this.cursor === this.userInput.length) {
+		if (this.#lastKeyWasReturn && this.cursor === this.userInput.length) {
+			this.#lastKeyWasReturn = false;
 			if (this.userInput[this.cursor - 1] === '\n') {
 				this._setUserInput(
 					this.userInput.slice(0, this.cursor - 1) + this.userInput.slice(this.cursor)
@@ -90,6 +89,7 @@ export default class MultiLinePrompt extends Prompt<string> {
 			}
 			return true;
 		}
+		this.#lastKeyWasReturn = true;
 		this.#insertAtCursor('\n');
 		this._cursor++;
 		return false;
