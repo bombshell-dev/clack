@@ -1,3 +1,4 @@
+import { sep } from 'node:path';
 import { vol } from 'memfs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as prompts from '../src/index.js';
@@ -39,6 +40,49 @@ describe.each(['true', 'false'])('text (isCI = %s)', (isCI) => {
 
 	afterEach(() => {
 		vi.restoreAllMocks();
+	});
+
+	test.each([
+		['./', './src'],
+		['./s', './src'],
+		['./src/', './src/main.ts'],
+		['.', `.${sep}src`],
+		['./src', `./src${sep}main.ts`],
+		['./src/../', './src/../src'],
+		['./src/../s', './src/../src'],
+	])('keeps the typed path prefix in %s', async (initialValue, expected) => {
+		vol.fromJSON({ 'src/main.ts': '' }, process.cwd());
+		const result = prompts.path({ message: 'Path', initialValue, input, output });
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', 'escape', { name: 'escape' });
+		expect(await result).toBe(expected);
+	});
+
+	test('directory mode offers the current directory itself', async () => {
+		vol.fromJSON({ 'src/main.ts': '' }, process.cwd());
+		const result = prompts.path({
+			message: 'Path',
+			directory: true,
+			initialValue: '.',
+			input,
+			output,
+		});
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'escape' });
+		expect(await result).toBe('.');
+	});
+
+	test.skipIf(process.platform !== 'win32')('keeps typed forward slashes on Windows', async () => {
+		const result = prompts.path({
+			message: 'Path',
+			initialValue: 'C:/tmp/f',
+			directory: true,
+			input,
+			output,
+		});
+		input.emit('keypress', '', { name: 'return' });
+		input.emit('keypress', '', { name: 'escape' });
+		expect(await result).toBe('C:/tmp/foo');
 	});
 
 	test('renders message', async () => {
