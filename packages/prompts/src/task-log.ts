@@ -68,7 +68,8 @@ export const taskLog = (opts: TaskLogOptions) => {
 	let lastMessageWasRaw = false;
 
 	const clear = (clearTitle: boolean): void => {
-		if (buffers.length === 0) {
+		// Messages are only printed (and redrawn) on a TTY, so there is nothing to erase elsewhere
+		if (!isTTY || buffers.length === 0) {
 			return;
 		}
 
