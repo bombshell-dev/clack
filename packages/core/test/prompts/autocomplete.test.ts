@@ -308,6 +308,65 @@ describe('AutocompletePrompt', () => {
 		expect(await promise).to.equal(undefined);
 	});
 
+	test('arrow keys do not focus a disabled option when every option is disabled', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [
+				{ value: 'apple', disabled: true },
+				{ value: 'banana', disabled: true },
+			],
+		});
+
+		const promise = instance.prompt();
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'up' });
+		expect(instance.focusedValue).to.equal(undefined);
+		expect(instance.selectedValues).to.deep.equal([]);
+
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.equal(undefined);
+	});
+
+	test('arrow keys do not select a disabled option that is the only search match', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			options: [{ value: 'apple', disabled: true }, { value: 'banana' }],
+		});
+
+		const promise = instance.prompt();
+		input.emit('keypress', 'a', { name: 'a' });
+		input.emit('keypress', 'p', { name: 'p' });
+		input.emit('keypress', '', { name: 'down' });
+		expect(instance.focusedValue).to.equal(undefined);
+
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.equal(undefined);
+	});
+
+	test('arrow keys then space do not select a disabled option that is the only search match in multiple', async () => {
+		const instance = new AutocompletePrompt({
+			input,
+			output,
+			render: () => 'foo',
+			multiple: true,
+			options: [{ value: 'apple', disabled: true }, { value: 'banana' }],
+		});
+
+		const promise = instance.prompt();
+		input.emit('keypress', 'a', { name: 'a' });
+		input.emit('keypress', 'p', { name: 'p' });
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', ' ', { name: 'space' });
+		expect(instance.selectedValues).to.deep.equal([]);
+
+		input.emit('keypress', '', { name: 'return' });
+		expect(await promise).to.deep.equal([]);
+	});
+
 	test('Tab with empty input and placeholder fills input and submit returns matching option', async () => {
 		const instance = new AutocompletePrompt({
 			input,
