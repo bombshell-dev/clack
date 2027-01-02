@@ -63,6 +63,26 @@ describe('ConfirmPrompt', () => {
 		expect(instance.state).to.equal('submit');
 	});
 
+	test.each(['y', 'n'])('closes once when answered with %s', (key) => {
+		const instance = new ConfirmPrompt({
+			input,
+			output,
+			render: () => 'foo',
+			active: 'yes',
+			inactive: 'no',
+			initialValue: true,
+		});
+		const onSubmit = vi.fn();
+		instance.on('submit', onSubmit);
+
+		instance.prompt();
+		input.emit('keypress', key, { name: key });
+
+		expect(instance.state).to.equal('submit');
+		expect(onSubmit).toHaveBeenCalledTimes(1);
+		expect(output.buffer.filter((write) => write === '\n')).to.have.lengthOf(1);
+	});
+
 	describe('cursor', () => {
 		test('cursor is 1 when inactive', () => {
 			const instance = new ConfirmPrompt({

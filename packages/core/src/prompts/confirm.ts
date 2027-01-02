@@ -1,4 +1,3 @@
-import { cursor } from 'sisteransi';
 import Prompt, { type PromptOptions } from './prompt.js';
 
 export interface ConfirmOptions extends PromptOptions<boolean, ConfirmPrompt> {
@@ -25,10 +24,8 @@ export default class ConfirmPrompt extends Prompt<boolean> {
 		});
 
 		this.on('confirm', (confirm) => {
-			this.output.write(cursor.move(0, -1));
 			this.value = confirm;
 			this.state = 'submit';
-			this.close();
 		});
 
 		this.on('cursor', () => {
