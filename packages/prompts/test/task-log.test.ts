@@ -1,3 +1,4 @@
+import { erase } from 'sisteransi';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as prompts from '../src/index.js';
 import { MockReadable, MockWritable } from './test-utils.js';
@@ -446,5 +447,38 @@ describe.each(['true', 'false'])('taskLog (isCI = %s)', (isCI) => {
 
 			expect(output.buffer).toMatchSnapshot();
 		});
+	});
+});
+
+describe('taskLog clearing', () => {
+	beforeEach(() => {
+		vi.stubEnv('CI', 'false');
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	test.each([
+		{ name: 'colored', line: '\x1b[32mabcdefghij\x1b[39m '.repeat(3), rows: 1 },
+		{
+			name: 'hyperlinked',
+			line: '\x1b]8;;https://example.com/some/long/path\x07docs\x1b]8;;\x07',
+			rows: 1,
+		},
+		{ name: 'full-width', line: '漢'.repeat(30), rows: 2 },
+		{ name: 'tabbed', line: '\t'.repeat(5), rows: 1 },
+	])('erases the rows a $name line takes on screen', ({ line, rows }) => {
+		const output = new MockWritable();
+		output.isTTY = true;
+		output.columns = 40;
+		const log = prompts.taskLog({ output, title: 'foo' });
+
+		log.message(line);
+		output.buffer = [];
+		log.message('next');
+
+		// one extra line for the cursor, which sits below the message
+		expect(output.buffer[0]).toBe(erase.lines(rows + 1));
 	});
 });

@@ -1,6 +1,7 @@
 import type { Writable } from 'node:stream';
 import { styleText } from 'node:util';
 import { getColumns } from '@clack/core';
+import stringWidth from 'fast-string-width';
 import { erase } from 'sisteransi';
 import {
 	type CommonOptions,
@@ -94,7 +95,9 @@ export const taskLog = (opts: TaskLogOptions) => {
 				if (line === '') {
 					return count + 1;
 				}
-				return count + Math.ceil((line.length + barSize) / columns);
+				// Measure what is visible, not `line.length`, which includes ANSI codes.
+				// Tabs stay one column wide, as guessing high erases output above the log.
+				return count + Math.ceil((stringWidth(line, { tabWidth: 1 }) + barSize) / columns);
 			}, 0);
 
 			lines += bufferHeight;
