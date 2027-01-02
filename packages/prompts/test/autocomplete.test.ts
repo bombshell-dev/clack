@@ -543,6 +543,46 @@ describe('autocompleteMultiselect', () => {
 		const value = await result;
 		expect(value).toEqual([]);
 	});
+
+	test('autocompleteMultiselect runs the validate option on submit', async () => {
+		const validate = vi.fn(() => 'Pick at least two fruits');
+		const result = autocompleteMultiselect({
+			message: 'Select fruits',
+			options: testOptions,
+			validate,
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		expect(validate).toHaveBeenCalledWith(['banana']);
+		expect(output.buffer.join('')).toContain('Pick at least two fruits');
+
+		input.emit('keypress', '\x03', { name: 'c', ctrl: true });
+		expect(isCancel(await result)).toBe(true);
+	});
+
+	test('autocompleteMultiselect submits when validate passes', async () => {
+		const result = autocompleteMultiselect({
+			message: 'Select fruits',
+			options: testOptions,
+			validate: (value) =>
+				Array.isArray(value) && value.length >= 2 ? undefined : 'Pick at least two fruits',
+			input,
+			output,
+		});
+
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'down' });
+		input.emit('keypress', '', { name: 'space' });
+		input.emit('keypress', '', { name: 'return' });
+
+		expect(await result).toEqual(['banana', 'cherry']);
+	});
 });
 
 describe('autocomplete with custom filter', () => {

@@ -1,6 +1,6 @@
 import { styleText } from 'node:util';
 import type { CANCEL_SYMBOL, Validate } from '@clack/core';
-import { AutocompletePrompt, settings } from '@clack/core';
+import { AutocompletePrompt, runValidation, settings } from '@clack/core';
 import {
 	type CommonOptions,
 	S_BAR,
@@ -347,9 +347,12 @@ export const autocompleteMultiselect = <Value>(opts: AutocompleteMultiSelectOpti
 			((search, opt) => {
 				return getFilteredOption(search, opt);
 			}),
-		validate: () => {
+		validate: (value) => {
 			if (opts.required && prompt.selectedValues.length === 0) {
 				return 'Please select at least one item';
+			}
+			if (opts.validate) {
+				return runValidation(opts.validate, value);
 			}
 			return undefined;
 		},
